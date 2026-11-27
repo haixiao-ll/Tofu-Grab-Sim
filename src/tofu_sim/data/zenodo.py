@@ -51,6 +51,11 @@ class Curve:
     """一条已换算的曲线。
 
     内部单位：时间 s、gap µm、力 N、stretch 无量纲、应力 kPa。
+
+    符号约定（D2=B）：压缩为负。论文 Eq. 数据处理给出 S = F/(Aλ)，
+    论文的 F 在压缩时为负；Zenodo 原始 F 在压缩时为正，因此这里乘 -1，
+    使内部与论文/图 9/图 10 的负号一致。
+
     """
 
     meta: CurveMeta
@@ -154,11 +159,11 @@ def load_curve(
 ) -> Curve:
     """读取单条曲线并换算 stretch / 第二 Piola 应力。
 
-    公式（论文 Eq. 数据处理部分）：
+    公式（论文 §2 Data processing）：
         λ = g / g0
-        P = F / (A0 * λ)
+        S = -F / (A0 * λ)          # D2=B：内部压缩为负
     其中 A0 = π (D/2)^2 是初始截面积；F 取原始 Normal force。
-    压缩时 F 为负，因此 P 也为负；后续拟合保留符号，绘图时可按需取绝对值。
+    Zenodo 原始 F 在压缩时为正，乘 -1 后压缩应力为负，与论文一致。
     """
     header, values = _read_columns(path)
     idx = {name: i for i, name in enumerate(header)}
@@ -193,7 +198,8 @@ def load_curve(
     area_mm2 = float(np.pi * (diameter_mm / 2.0) ** 2)
     stretch = gap_raw / initial_gap_um
     # N / mm^2 = MPa；*1000 -> kPa
-    stress_kpa = force_raw / (area_mm2 * stretch) * 1000.0
+    # D2=B：论文约定压缩为负；原始 Normal force 压缩为正，所以乘 -1
+    stress_kpa = -force_raw / (area_mm2 * stretch) * 1000.0
 
     return Curve(
         meta=parse_meta(experimental_root, path),

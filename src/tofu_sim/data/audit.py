@@ -353,7 +353,7 @@ def render_data_card(summary: dict) -> str:
         )
 
     condition_lines = [
-        "| tofu | condition | n | median peak (kPa) | mean peak (kPa) | max peak (kPa) | 加载速率中位数 (1/s) |",
+        "| tofu | condition | n | median abs(P) (kPa) | mean abs(P) (kPa) | max abs(P) (kPa) | 加载速率中位数 (1/s) |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in sorted(summary.get("condition_stats", []), key=lambda x: (x["tofu"], x["condition"])):
@@ -413,7 +413,7 @@ def render_data_card(summary: dict) -> str:
 | 原始列 | 用途 | 单位 |
 |---|---|---|
 | Time (s) | 时间 | s |
-| Normal force (N) | 轴向力 | N（本数据压缩为正；论文绘图取负号） |
+| Normal force (N) | 轴向力 | N（原始数据压缩为正；内部按 D2=B 换算为压缩负） |
 | Gap (um) | 上下压头间距 | µm |
 | Encoder / Torque / Marker | 设备内部信号 | 本阶段不使用 |
 
@@ -427,10 +427,10 @@ def render_data_card(summary: dict) -> str:
 g0 = median(gap[:10])          # 初始 gap，降低首样本噪声
 λ  = g / g0
 A0 = π (D/2)^2, D = 8 mm
-P  = F / (A0 · λ)              # N/mm² = MPa，再 ×1000 转 kPa
+S  = -F / (A0 · λ)             # D2=B：压缩为负；N/mm²=MPa，×1000 转 kPa
 ```
 
-压缩时原始 `F > 0`（本数据约定），所以 `P > 0`；论文图采用负号约定。本数据卡与后续拟合**保留原始符号（压缩为正）**，与论文对比时再统一乘 -1。
+压缩时原始 `F > 0`（Zenodo 数据约定），按 **D2=B** 内部乘 -1，得到 `S < 0`，与论文图 9/10 和正文 -3.74/-18.91/-42.84 kPa 一致。后续拟合、绘图、报告全部使用压缩为负。
 
 ## 5. 质量审计
 
