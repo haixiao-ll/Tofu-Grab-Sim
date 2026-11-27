@@ -29,6 +29,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data-card", default="docs/03_data/data_card.md")
     p.add_argument("--limit", type=int, default=0, help="只处理前 N 条，用于冒烟")
     p.add_argument("--no-plots", action="store_true")
+    p.add_argument("--paper108", action="store_true", help="只审计 paper108 子集")
     return p.parse_args()
 
 
@@ -42,7 +43,14 @@ def main() -> int:
     gap_samples = int(cfg["quality"]["initial_gap_samples"])
     quality = cfg["quality"]
 
-    files = discover_curves(exp_root)
+    manifest = None
+    if args.paper108:
+        manifest = PROJECT_ROOT / cfg["paper108_manifest"]
+        if args.out == "artifacts/p0":
+            args.out = "artifacts/p0_paper108"
+        if args.data_card == "docs/03_data/data_card.md":
+            args.data_card = "docs/03_data/data_card_paper108.md"
+    files = discover_curves(exp_root, manifest)
     if args.limit:
         files = files[: args.limit]
     print(f"[audit] {len(files)} curves under {exp_root}")
@@ -52,7 +60,7 @@ def main() -> int:
         for f in files
     ]
     audits = audit_all(curves, quality)
-    summary = summarize(audits)
+    summary = summarize(audits, subset="paper108" if args.paper108 else "all")
 
     out_dir = PROJECT_ROOT / args.out
     card_path = PROJECT_ROOT / args.data_card

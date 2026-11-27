@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -108,13 +109,40 @@ def parse_meta(experimental_root: Path, path: Path) -> CurveMeta:
     return CurveMeta(path=path, tofu=tofu, split=split, condition=condition, specimen=specimen)
 
 
-def discover_curves(experimental_root: Path) -> list[Path]:
-    """递归发现所有 .txt 曲线，按路径排序保证可复现。"""
+def load_paper108_manifest(path: str | Path) -> set[str]:
+    """读取 paper108 清单，返回相对 experimental_data 的路径集合。
+
+    清单由 `scripts/build_paper108_manifest.py` 从训练代码的 files_3 + test
+    目录还原；只保留 paper108=1 的行。
+    """
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"paper108 清单不存在: {path}")
+    keep: set[str] = set()
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            if str(row.get("paper108", "0")).strip() in {"1", "true", "True"}:
+                keep.add(str(row["path"]).replace("\\", "/"))
+    if len(keep) != 108:
+        raise ValueError(f"paper108 清单应有 108 条，实际 {len(keep)}: {path}")
+    return keep
+
+
+def discover_curves(
+    experimental_root: Path, manifest: str | Path | None = None
+) -> list[Path]:
+    """递归发现所有 .txt 曲线，按路径排序保证可复现。
+
+    manifest 非空时只保留 paper108=1 的 108 条；原始文件不动。
+    """
     if not experimental_root.exists():
         raise FileNotFoundError(f"实验数据目录不存在: {experimental_root}")
     files = sorted(experimental_root.rglob("*.txt"))
+    if manifest is not None:
+        keep = load_paper108_manifest(manifest)
+        files = [p for p in files if p.relative_to(experimental_root).as_posix() in keep]
     if not files:
-        raise FileNotFoundError(f"实验数据目录下没有 .txt: {experimental_root}")
+        raise FileNotFoundError(f"实验数据目录下没有可用 .txt: {experimental_root}")
     return files
 
 

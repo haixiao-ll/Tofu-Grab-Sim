@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from tofu_sim.data.audit import audit_all, summarize
-from tofu_sim.data.zenodo import discover_curves, load_curve
+from tofu_sim.data.zenodo import discover_curves, load_curve, load_paper108_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 EXP_ROOT = ROOT / "data" / "extracted" / "experimental_data"
@@ -50,3 +50,17 @@ def test_audit_summary() -> None:
     assert summary["n_curves"] == 123
     assert {r["tofu"] for r in summary["ranges"]} == {"silken", "firm", "extrafirm"}
     assert all(r["n"] > 0 for r in summary["ranges"])
+
+
+MANIFEST = ROOT / "docs" / "03_data" / "paper108_manifest.csv"
+
+
+@pytest.mark.skipif(not MANIFEST.exists(), reason="paper108 清单不存在")
+def test_paper108_manifest() -> None:
+    keep = load_paper108_manifest(MANIFEST)
+    assert len(keep) == 108
+    files = discover_curves(EXP_ROOT, MANIFEST)
+    assert len(files) == 108
+    for tofu in ("silken", "firm", "extrafirm"):
+        n = sum(1 for p in files if f"tofu_{tofu}" in p.parts)
+        assert n == 36

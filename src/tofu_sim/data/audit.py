@@ -182,7 +182,7 @@ def audit_all(curves: Iterable[Curve], quality: dict) -> list[CurveAudit]:
     return audits
 
 
-def summarize(audits: list[CurveAudit]) -> dict:
+def summarize(audits: list[CurveAudit], subset: str = "all") -> dict:
     """聚合计数、质量标志和各豆腐类型的范围。"""
     df = pd.DataFrame([asdict(a) for a in audits])
     counts = (
@@ -233,6 +233,7 @@ def summarize(audits: list[CurveAudit]) -> dict:
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "subset": subset,
         "n_curves": int(len(df)),
         "counts": counts,
         "flag_counts": flags,
@@ -375,7 +376,18 @@ def render_data_card(summary: dict) -> str:
         outlier_lines.append("| - | - | - | - | - |")
 
     flag_lines = "\n".join(f"- `{k}`: {v} 条" for k, v in sorted(flags.items())) or "- 无"
-    return f"""# 数据卡：Zenodo 16993236（iCANN tofu）
+    subset = summary.get("subset", "all")
+    if subset == "paper108":
+        scope_note = (
+            "> 本卡为 **paper108 子集**：77 条 `files_3` 训练 + 31 条双压缩测试 = 108 条；"
+            "未使用的 15 条训练文件见 [paper108_manifest.md](paper108_manifest.md)。"
+        )
+    else:
+        scope_note = (
+            "> 本卡为 **全量 123 条**。论文实际使用 108 条；paper108 子集见 "
+            "[paper108_manifest.md](paper108_manifest.md)。"
+        )
+    return f"""# 数据卡：Zenodo 16993236（iCANN tofu，{subset}）
 
 > 本文件由 `scripts/audit_data.py` 自动生成；修改脚本后请重新生成，不要手改数字。
 > 生成时间（UTC）：{summary['generated_at']}
@@ -392,7 +404,9 @@ def render_data_card(summary: dict) -> str:
 
 {chr(10).join(count_lines)}
 
-> 论文正文写 108 个样本；Zenodo 实际文件数为 {summary['n_curves']}，多出的文件按独立试样保留，不擅自合并。后续按“试样”划分 train/val/test，避免同试样泄漏。
+{scope_note}
+
+> 论文正文写 108 个样本；Zenodo 实际文件数为 123。已从训练代码还原 **paper108 = 77 条 train（files_3）+ 31 条 test = 108**，多出的 15 条训练文件见 [paper108_manifest.md](paper108_manifest.md)。原始文件不删除；后续 loader 按 manifest 过滤，等价于“只用 108 条”。
 
 ## 3. 列与单位
 

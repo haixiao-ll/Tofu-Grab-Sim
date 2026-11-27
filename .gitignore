@@ -32,3 +32,5 @@ docs/reference/*.txt
 .DS_Store
 
 pytest-cache-files-*/
+
+docs/03_data/d2_sign_evidence.png

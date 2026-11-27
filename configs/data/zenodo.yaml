@@ -3,6 +3,7 @@
 root: data/extracted
 experimental_subdir: experimental_data
 prediction_subdir: prediction_data
+paper108_manifest: docs/03_data/paper108_manifest.csv
 weights_glob: model_training/results/individual_model/*/weights/*.pkl
 
 specimen:

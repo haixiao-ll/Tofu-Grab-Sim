@@ -10,7 +10,10 @@
 - [可编辑 draw.io 图](<docs/00_workflow/tofu_grasp_workflow_v0.2.drawio>)
 - [Fin Ray 夹爪设计参考](<docs/02_design/gripper_finray.md>)
 - [决策记录](<docs/01_requirements/decisions.md>)
-- [数据卡](<docs/03_data/data_card.md>)
+- [数据卡（全量 123）](<docs/03_data/data_card.md>)
+- [数据卡（paper108）](<docs/03_data/data_card_paper108.md>)
+- [paper108 清单](<docs/03_data/paper108_manifest.md>)
+- [应力符号核对](<docs/03_data/sign_convention.md>)
 - [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
 
 ## 目录
