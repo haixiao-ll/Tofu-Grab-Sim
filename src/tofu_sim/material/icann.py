@@ -232,7 +232,13 @@ class ICANNState:
 class ICANNModel:
     """单个豆腐模型的 iCANN 显式前向。"""
 
-    def __init__(self, weight_path: str | Path, water: float):
+    def __init__(
+        self,
+        weight_path: str | Path,
+        water: float,
+        pk2_norm: float = 1.0,
+        sigma_scale: float = 1.0,
+    ):
         arrays = flatten_weights(load_jax_pickle(weight_path))
         prefix = "iCANN."
         self.psi_net = PsiNet(
@@ -280,6 +286,10 @@ class ICANNModel:
             }
         )
         self.water = float(water)
+        # 训练时应力按 PK2_norm 归一化；模型输出乘回物理量
+        self.pk2_norm = float(pk2_norm)
+        # omega 的输入是 Mandel 应力；训练时若应力归一化，这里要乘回
+        self.sigma_scale = float(sigma_scale)
         self.feature = np.array([self.water], dtype=float)
         self.w_psi = self.feature_psi.forward(self.feature)  # (9,)
         self.w_omega = self.feature_omega.forward(self.feature)  # (8,)
@@ -341,7 +351,7 @@ class ICANNModel:
         C = sym(np.asarray(C, dtype=float))
         invUv0 = np.linalg.inv(state.Uv)
         Ce0 = invUv0 @ state.C_prev @ invUv0
-        Sigma = self._stress_from_Ce(Ce0)  # 2 Ce dpsi/dCe
+        Sigma = self._stress_from_Ce(Ce0) * self.sigma_scale  # 2 Ce dpsi/dCe
 
         I1s, sqrtJ2s, cubicJ3s = mod_deviator_invars(Sigma)
         dg = self.domega_dinvars(np.array([I1s, sqrtJ2s, cubicJ3s]))
@@ -364,4 +374,4 @@ class ICANNModel:
         # _stress_from_Ce 已含 2*dpsi/dCe；这里只做拉回
         PK2_neq = invUv @ self._stress_from_Ce(Ce) @ invUv
         PK2 = self.eq_stress(C) + PK2_neq
-        return ten2nye(PK2, 1.0), ICANNState(C_prev=C, Uv=Uv)
+        return ten2nye(PK2 * self.pk2_norm, 1.0), ICANNState(C_prev=C, Uv=Uv)

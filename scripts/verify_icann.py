@@ -20,6 +20,8 @@ from tofu_sim.material.icann import ICANNModel, ICANNState, nye2ten  # noqa: E40
 
 MODEL_RUN = {"silken": "silken_2", "firm": "firm_3", "extrafirm": "extrafirm_2"}
 WATER = {"silken": 0.92, "firm": 0.87, "extrafirm": 0.86}
+# 训练应力归一化因子（execute_model_jit_all.py；顺序 silken/firm/extrafirm）
+PK2_NORM = {"silken": 5.9191, "firm": 67.9279, "extrafirm": 67.9279}
 
 
 def main() -> int:
@@ -33,9 +35,10 @@ def main() -> int:
         / "data/extracted/model_training/results/individual_model"
         / f"tofu_{args.model}/weights/{MODEL_RUN[args.model]}.pkl"
     )
-    model = ICANNModel(wpath, WATER[args.model])
+    model = ICANNModel(wpath, WATER[args.model], pk2_norm=PK2_NORM[args.model])
     data = np.loadtxt(args.file, delimiter=" ")
-    t = data[:, 0]
+    # 第一列是 dt（每步增量），不是累计时间
+    dt_col = data[:, 0]
     ref = data[:, 14:20]
     pred = np.zeros_like(ref)
     state = ICANNState()
@@ -44,7 +47,9 @@ def main() -> int:
         if i == 0:
             state = ICANNState(C_prev=C, Uv=np.eye(3))
             continue
-        dt = float(t[i] - t[i - 1])
+        dt = float(dt_col[i])
+        if dt <= 0:
+            dt = float(np.median(dt_col[1:]))
         pred[i], state = model.step(C, dt, state)
 
     err = pred[1:] - ref[1:]
