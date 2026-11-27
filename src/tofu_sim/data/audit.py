@@ -22,6 +22,7 @@ import matplotlib
 
 matplotlib.use("Agg")  # 无显示环境也能出图
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 
@@ -287,8 +288,7 @@ def plot_overview(curves: list[Curve], out_dir: Path, dpi: int = 160) -> None:
         ax_t, ax_p = axes[row, 0], axes[row, 1]
         for c in subset:
             color = CONDITION_COLORS.get(c.meta.condition, "#64748B")
-            label = CONDITION_LABELS.get(c.meta.condition, c.meta.condition)
-            ax_t.plot(c.time_s, c.stretch, color=color, lw=0.8, alpha=0.65, label=label)
+            ax_t.plot(c.time_s, c.stretch, color=color, lw=0.8, alpha=0.65)
             ax_p.plot(c.stretch, c.stress_kpa, color=color, lw=0.8, alpha=0.65)
         ax_t.set_title(f"{tofu}: stretch vs time", fontsize=10)
         ax_t.set_xlabel("time (s)")
@@ -299,7 +299,11 @@ def plot_overview(curves: list[Curve], out_dir: Path, dpi: int = 160) -> None:
         ax_p.set_ylabel("P (kPa)")
         ax_p.grid(alpha=0.25)
         if row == 0:
-            ax_t.legend(fontsize=7, ncol=2, loc="lower left")
+            handles = [
+                Line2D([0], [0], color=CONDITION_COLORS[k], lw=1.5, label=CONDITION_LABELS[k])
+                for k in ("rate20", "rate40", "rate60", "test")
+            ]
+            ax_t.legend(handles=handles, fontsize=8, ncol=2, loc="upper right")
     fig.tight_layout()
     fig.savefig(out_dir / "curves_overview.png", dpi=dpi)
     plt.close(fig)
