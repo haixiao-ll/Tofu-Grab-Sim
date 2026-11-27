@@ -1,0 +1,126 @@
+model: 1d_rate_dependent_envelope_poly3
+source: paper108
+tofu:
+  silken:
+    rate20:
+      specimen: silken_train_rate20_conf-compr_silken_train_20pc_8
+      coef_desc:
+      - -336.3574530471141
+      - 172.1540763485124
+      - -12.680689574728339
+      - 0.9969402179573742
+      r2: 0.9493427369135503
+      n_points: 508
+      peak_kpa: 4.327707153125739
+    rate40:
+      specimen: silken_train_rate40_conf-compr_silken_train_40pc_8
+      coef_desc:
+      - -402.4153191882859
+      - 206.01170886804334
+      - -18.318823701885776
+      - 1.0365349425515062
+      r2: 0.9540227360169715
+      n_points: 347
+      peak_kpa: 3.6803357065648314
+    rate60:
+      specimen: silken_train_rate60_conf-compr_silken_train_60pc_2
+      coef_desc:
+      - -472.8327818430429
+      - 227.76389239050224
+      - -19.31029813553177
+      - 1.2690415186067396
+      r2: 0.9717906761495303
+      n_points: 307
+      peak_kpa: 3.556465729341099
+    test:
+      specimen: silken_test_test_conf-compr_silken_test_30-50pc_3
+      coef_desc:
+      - -224.29213634741453
+      - 165.59965791288982
+      - -21.1973735364306
+      - 1.36208851486749
+      r2: 0.8675852827533821
+      n_points: 1041
+      peak_kpa: 5.422313433415228
+  firm:
+    rate20:
+      specimen: firm_train_rate20_conf-compr_firm_train_20pc_5
+      coef_desc:
+      - -1960.5986138059568
+      - 1096.5187694014883
+      - -112.85219468405357
+      - 4.641583588521236
+      r2: 0.8959784097241182
+      n_points: 575
+      peak_kpa: 23.200694249221623
+    rate40:
+      specimen: firm_train_rate40_conf-compr_firm_train_40pc_7
+      coef_desc:
+      - -3362.9762218841074
+      - 1698.350487728447
+      - -184.55460889802137
+      - 7.14584888325806
+      r2: 0.8176503999577508
+      n_points: 411
+      peak_kpa: 20.512402304001796
+    rate60:
+      specimen: firm_train_rate60_conf-compr_firm_train_60pc_2
+      coef_desc:
+      - -3515.5832617811843
+      - 1783.3816820619907
+      - -191.34014808834357
+      - 7.1847312061594995
+      r2: 0.9081537754509056
+      n_points: 315
+      peak_kpa: 20.23901162826747
+    test:
+      specimen: firm_test_test_conf-compr_firm_test_30-50pc_2
+      coef_desc:
+      - -2722.8536252433555
+      - 1677.720245303113
+      - -249.598234310632
+      - 10.504230265738677
+      r2: 0.6505681008562597
+      n_points: 1177
+      peak_kpa: 27.194761200628257
+  extrafirm:
+    rate20:
+      specimen: extrafirm_train_rate20_conf-compr_extrafirm_train_20pc_1
+      coef_desc:
+      - -3298.8355072510017
+      - 1858.4556172613281
+      - -201.17448674242786
+      - 8.049595237258146
+      r2: 0.8037734167371366
+      n_points: 585
+      peak_kpa: 46.418993696152626
+    rate40:
+      specimen: extrafirm_train_rate40_conf-compr_extrafirm_train_40pc_4
+      coef_desc:
+      - -3996.6289869761185
+      - 2117.5294841931063
+      - -243.9528199576513
+      - 9.591992357891566
+      r2: 0.8267302919340982
+      n_points: 404
+      peak_kpa: 28.23881668308306
+    rate60:
+      specimen: extrafirm_train_rate60_conf-compr_extrafirm_train_60pc_1
+      coef_desc:
+      - -4904.138443743081
+      - 2708.135391996559
+      - -338.79882786220696
+      - 12.496222892966713
+      r2: 0.7213778274615401
+      n_points: 338
+      peak_kpa: 37.193700270122726
+    test:
+      specimen: extrafirm_test_test_conf-compr_extrafirm_test_30-50pc_7
+      coef_desc:
+      - -1930.0082877515692
+      - 1249.2454113339375
+      - -174.62234327432267
+      - 8.308343999566823
+      r2: 0.7801351823871359
+      n_points: 1155
+      peak_kpa: 27.93444869814254

@@ -16,6 +16,7 @@
 - [应力符号核对](<docs/03_data/sign_convention.md>)
 - [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
 - [iCANN 前向重实现（WIP）](<docs/03_data/icann_reimplementation.md>)
+- [P1-B 1D 率相关包络](<docs/03_data/p1_1d_fit.md>)
 
 ## 目录
 
