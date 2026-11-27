@@ -1,0 +1,37 @@
+# Zenodo 16993236 数据布局与单位约定。
+# 路径相对项目根目录；CLI 也允许用 --root 覆盖。
+root: data/extracted
+experimental_subdir: experimental_data
+prediction_subdir: prediction_data
+weights_glob: model_training/results/individual_model/*/weights/*.pkl
+
+specimen:
+  # 论文：8 mm 直径、10 mm 高的圆柱；约束压缩
+  diameter_mm: 8.0
+  height_mm: 10.0
+
+columns:
+  # 原始文件为 tab 分隔，最后一列是空列
+  time: "Time (s)"
+  force: "Normal force (N)"
+  gap: "Gap (um)"
+
+units:
+  time: s
+  force: N
+  gap: um
+  stress: kPa
+
+quality:
+  min_samples: 100
+  initial_gap_samples: 10        # 用前 10 个样本的中位数作为 g0
+  max_initial_force_n: 0.10      # 论文要求接触力不超过 0.05 N；留 2 倍容差
+  min_stretch: 0.55              # 物理上不应压缩到 55% 以下
+  max_stretch: 1.05
+  max_time_gap_s: 0.1            # 时间戳断裂阈值
+  outlier_factor: 3.0
+  rate_smoothing_s: 0.25        # 加载速率估计的滑动平均窗口             # 峰值 |P| 超过同类中位数 3 倍 -> outlier_stress
+
+plot:
+  dpi: 160
+  max_curves_per_panel: 12

@@ -1,0 +1,65 @@
+# 豆腐抓取 MuJoCo 仿真（Tofu-Sim）
+
+面向家用机器人场景的 **豆腐抓取仿真与学习** 项目：以 Boes et al. (JMPS 2026) 的 iCANN 本构和 Zenodo 实验数据为材料基准，在 MuJoCo 中建立 silken / firm / extrafirm 三类豆腐、Panda 机械臂 + Fin Ray 柔性夹爪的抓取仿真，并用 GNN 代理 + MPC / 残差 RL 做闭环。
+
+> 当前状态：**P0 数据与工程基线**。仿真与学习代码尚未开始，先保证数据、参数、实验协议和工程骨架可复现。
+
+## 文档
+
+- [技术路线 v0.2](<docs/00_workflow/tofu_grasp_workflow_v0.2.md>)
+- [可编辑 draw.io 图](<docs/00_workflow/tofu_grasp_workflow_v0.2.drawio>)
+- [Fin Ray 夹爪设计参考](<docs/02_design/gripper_finray.md>)
+- [决策记录](<docs/01_requirements/decisions.md>)
+- [数据卡](<docs/03_data/data_card.md>)
+- [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
+
+## 目录
+
+```text
+configs/          数据、材料、仿真、控制配置
+data/             原始与解压数据（gitignore）
+docs/             中文文档：路线、需求、设计、数据卡、模型卡、复现
+scripts/          CLI 入口（审计、提取参数、训练、评估）
+src/tofu_sim/     可安装包
+tests/            单元/集成/黄金回归
+artifacts/        运行输出（gitignore）
+tools/            图表渲染等辅助脚本
+```
+
+## 环境
+
+- Python 3.12（`Tofu-Sim` conda 环境）
+- MuJoCo 4.0.1
+- 依赖：`numpy scipy pandas matplotlib pyyaml pydantic pyarrow pytest tqdm rich`
+
+```bash
+conda activate Tofu-Sim
+python -m pip install -e ".[dev]"
+```
+
+## 快速开始（P0）
+
+```bash
+# 1) 解压 Zenodo 数据（只需一次）
+python scripts/prepare_data.py --zip data/raw/iCANN_tofu.zip
+
+# 2) 数据审计 + 数据卡
+python scripts/audit_data.py --config configs/data/zenodo.yaml
+
+# 3) 提取 iCANN 权重（不依赖 JAX）
+python scripts/extract_weights.py --config configs/data/zenodo.yaml
+
+# 4) 测试
+pytest -q
+```
+
+## 约定
+
+- 代码标识符用英文，物理公式、单位、假设用中文注释。
+- 所有长度内部统一用 **m**，力用 **N**，应力用 **Pa**；数据卡里同时给原始单位（mm、µm、kPa）。
+- 原始数据、权重、训练产物不进 git；只提交配置、脚本、文档和可复现摘要。
+- 方块/夹持结果属于外推，报告必须与圆柱实验锚定结果分栏。
+
+## 许可
+
+待定（建议 MIT 或 Apache-2.0；涉及论文数据时遵循 Zenodo CC-BY-4.0）。

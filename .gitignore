@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 环境与缓存
+.venv/
+.tmp/
+.pkgs/
+
+# 数据与产物（体积大，不进 git）
+data/raw/
+data/extracted/
+artifacts/
+*.zip
+*.pkl
+*.npz
+
+# 论文/PDF 提取文本（版权与体积考虑，不入库）
+docs/reference/*.txt
+.dsh-vision-router/
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store
+
+pytest-cache-files-*/
