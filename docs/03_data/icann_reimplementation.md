@@ -32,11 +32,20 @@
 
 直接 import 论文的 `iCANNve_feature_explicit_solid`，加载 pkl，逐步 forward，再乘 `PK2_norm`。
 
-| tofu | steps | RMSE | 结论 |
-|---|---:|---:|---|
-| silken | 149 | **3e-6 kPa** | 逐点精确 |
-| firm | 149 | **<1e-4 kPa**（i74/i148 对齐到 1e-4） | 逐点精确 |
-| extrafirm | 149 | 1.2438 kPa / ref RMS 4.5719（27%） | 仍有系统偏差 |
+全 paper108 扫描（`scripts/validate_icann_jax_all.py`，结果见
+[icann_jax_validation.md](icann_jax_validation.md)）：
+
+| tofu | n | median R² | trimmed mean R² | R²>0.9 | median RMSE (kPa) |
+|---|---:|---:|---:|---:|---:|
+| silken | 34 | **0.99999999998** | 0.99999999997 | **32/34** | 2.1e-6 |
+| firm | 33 | **0.99999999988** | 0.99999982 | **32/33** | 4.8e-5 |
+| extrafirm | 33 | 0.8433 | 0.8561 | 16/33 | 1.407 |
+
+说明：
+
+- `prediction_data` 只有 100/108 条（8 条 test 缺失），所以 n=34/33/33；缺失的 8 条后续用实验曲线补。
+- silken/firm 绝大多数曲线逐点精确；极少数低应力曲线 R² 为负（参考方差太小/数据异常），中位数才是可靠指标。
+- extrafirm 仍是系统偏差，不能算复刻完成。
 
 extrafirm 细节：
 
