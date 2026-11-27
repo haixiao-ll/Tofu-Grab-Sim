@@ -39,3 +39,15 @@ def test_unpickle_returns_numpy() -> None:
     arrays = flatten_weights(load_jax_pickle(PKL))
     assert arrays
     assert all(isinstance(v, np.ndarray) for v in arrays.values())
+
+
+def test_icann_forward_smoke() -> None:
+    from tofu_sim.material.icann import ICANNModel, ICANNState
+
+    model = ICANNModel(PKL, 0.92)
+    S, state = model.step(
+        np.diag([0.95, 1.0, 1.0]), dt=0.01, state=ICANNState()
+    )
+    assert S.shape == (6,)
+    assert np.all(np.isfinite(S))
+    assert np.all(np.isfinite(state.Uv))

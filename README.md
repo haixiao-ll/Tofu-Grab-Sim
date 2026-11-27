@@ -15,6 +15,7 @@
 - [paper108 清单](<docs/03_data/paper108_manifest.md>)
 - [应力符号核对](<docs/03_data/sign_convention.md>)
 - [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
+- [iCANN 前向重实现（WIP）](<docs/03_data/icann_reimplementation.md>)
 
 ## 目录
 
