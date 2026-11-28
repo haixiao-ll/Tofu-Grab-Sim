@@ -77,5 +77,21 @@
 - 状态：已确认（A 路线）
 - 论文没有用 Saint Venant–Kirchhoff；SVK 只是 MuJoCo flex 原生本构，不能称为论文复刻。
 - 决定：每个 tet 用论文 iCANN 计算 PK2，组装节点力写入 `qfrc_applied`；MuJoCo 只负责接触/机器人。
-- 当前：本构核与论文原版逐步 diff=0；MuJoCo 接触/自由度耦合仍在调试。
+- 当前：本构核与论文原版逐步 diff=0；30% 接触压缩路径 `contact30_path.py` 通过（C11=C22=1，C33=0.49，顶部穿透≈5.7e-12 m）。
 - 参考：`docs/02_design/icann_fem.md`。
+
+
+## D011 P1 渲染：MuJoCo 原生 + PyVista PBR/应力云图
+
+- 状态：已执行
+- 决策：MuJoCo 原生 viewer 用暖白材质、三豆腐三色、隐藏透明腔壁（保留碰撞）；离线 PBR/应力云图用 PyVista（VTK PBR + SSAO）。
+- 理由：MuJoCo flex 无逐顶点颜色；PyVista 可直接读 FEM 表面和 S33，做 PBR + colorbar。
+- 3DGS：暂不作为 P1 物理渲染；3DGS 是外观重建，不直接给应力场。若要 3DGS，只能做外观层，需单独训练。
+- 验收：`artifacts/render/pbr_{silken,firm,extrafirm}/combined_030.png`、`combined.gif`。
+
+## D012 三豆腐与腔体视觉
+
+- 状态：已执行
+- 决策：三种豆腐分别渲染，颜色 silken 浅奶油、firm 米黄、extrafirm 深米色；透明 16 块碰撞腔壁默认隐藏（`--show-chamber` 才显示）。
+- 理由：腔壁是碰撞几何，不应作为豆腐周围的透明多面柱体出现在画面里；保留碰撞、隐藏视觉。
+- 验收：viewer 中无透明柱体；三套渲染的 S33 色标和 C33 一致。

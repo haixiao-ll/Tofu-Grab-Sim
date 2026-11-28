@@ -123,3 +123,12 @@ python scripts/inspect_run_log.py --latest
 - 结果：`C11=C22=1.000000`，`C33=0.4900`，`ncon=245`，顶部穿透 `5.7e-12 m`，30 帧 finite。
 - 渲染：`artifacts/render/p1_final/`（`before_after.png`、`compression.gif`、`frame_030.png`）。
 - 视觉：豆腐材质暖白、双方向光、腔体透明度 0.10/渲染 0.02；图像仍为 MuJoCo 低多边形网格。
+
+
+## KB-014 腔体透明柱体伪影与三豆腐渲染
+
+- viewer 中“透明多面柱体不消失/穿透”来自 16 块碰撞腔壁的透明 geom（不是豆腐穿透）。
+- 修复：默认把 `chamber` 材质 alpha 设为 0（碰撞保留）；`--show-chamber` 仅调试。
+- 三豆腐：`contact30_path.py --tofu {silken,firm,extrafirm}`，颜色分别为浅奶油/米黄/深米色。
+- PBR/应力：`render_pbr_stress.py` 读 `trajectory.npz`，输出 `artifacts/render/pbr_*`。
+- 3DGS 未用于 P1：3DGS 是外观重建，不直接给出应力场；当前采用 PyVista PBR/SSAO + S33 colorbar。

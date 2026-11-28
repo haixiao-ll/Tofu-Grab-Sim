@@ -67,3 +67,15 @@ python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20
 - 仿射初值只用于稳定路径，最终状态由接触残差决定；
 - 30% 的 `S33` 尚未和 JAX 同速率参考做定量对齐；
 - 渲染仍是 MuJoCo 原生低多边形网格，不是 3DGS/Blender 级外观。
+
+
+## 7. 三豆腐与 PBR/应力渲染
+
+- MuJoCo 原生 viewer：`--viewer`，碰撞腔壁视觉隐藏（`--show-chamber` 才显示），豆腐三色（silken 浅奶油 / firm 米黄 / extrafirm 深米色）。
+- PyVista PBR/SSAO 离屏：`scripts/render_pbr_stress.py`，读 `trajectory.npz`，逐顶点 `S33 (kPa)`。
+- 输出：
+  - `artifacts/render/pbr_{silken,firm,extrafirm}/combined_030.png`
+  - `combined.gif`、`comparison.png`
+  - `artifacts/render/pbr_three_tofu.png`
+
+注意：约束压缩是均匀场，所以 S33 云图在豆腐表面接近单一颜色；colorbar 表示压缩幅值，不是数值错误。

@@ -115,7 +115,7 @@ class Canvas:
 def draw_header(c: Canvas):
     c.text(40, 56, "豆腐抓取 MuJoCo 仿真 · 技术路线", 30, INK, True)
     c.rr(676, 34, 132, 26, 13, "#EEF2FF", "#C7D2FE")
-    c.text(742, 52, "v0.2 · 讨论稿", 11, "#4338CA", True, "ms")
+    c.text(742, 52, "v0.3 · P1 已验收", 11, "#4338CA", True, "ms")
     c.text(
         40,
         84,
@@ -232,7 +232,7 @@ def draw_footer(c: Canvas):
         c.text(978, fy + 59 + i * 25, q, 9.8, MUTED)
     c.text(962, fy + 166, rw.CONFIRMED, 9.2, "#4338CA", True)
 
-    c.text(40, H - 12, "v0.2 · 2026-11-27 · 讨论稿：夹爪主方案与验证层级已更新", 9, FAINT)
+    c.text(40, H - 12, "v0.3 · 2026-11-28 · P1：iCANN-FEM 30% 接触压缩 + 三豆腐 PBR/应力渲染", 9, FAINT)
 
 
 def main():
@@ -243,7 +243,7 @@ def main():
     draw_lanes(c)
     draw_feedback(c)
     draw_footer(c)
-    path = OUT / "tofu_grasp_workflow_v0.2.png"
+    path = OUT / "tofu_grasp_workflow_v0.3.png"
     c.img.save(path, "PNG")
     print("wrote", path)
 

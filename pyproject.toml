@@ -28,6 +28,8 @@ dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 reference = ["jax==0.4.31", "jaxlib==0.4.31"]
 # MuJoCo 圆柱 tet 网格生成
 scene = ["gmsh>=4.15"]
+# PBR + 应力云图离屏渲染
+render = ["pyvista>=0.49", "Pillow>=10"]
 
 [project.scripts]
 tofu-audit = "tofu_sim.cli.audit:main"

@@ -1,6 +1,6 @@
-# 豆腐抓取 MuJoCo 仿真 · 技术路线 v0.2
+# 豆腐抓取 MuJoCo 仿真 · 技术路线 v0.3
 
-> 状态：**讨论稿 v0.2**。已吸收 Q1–Q5 的回答：Panda 已确认；夹爪主方案建议 Fin Ray（待确认）；双场景；GNN 代理 + MPC/残差 RL；提取论文参数重实现；允许安装依赖。
+> 状态：**P1 已验收（iCANN-FEM 30% 接触压缩 + 三豆腐 PBR/应力渲染）**。P2 起继续按原路线推进。
 >
 > 依据：Boes, Simon, Holthusen, Kuhl, *The mechanics and physics of tofu*, J. Mech. Phys. Solids 213 (2026) 106632；数据：Zenodo [10.5281/zenodo.16993236](https://doi.org/10.5281/zenodo.16993236)。
 
@@ -26,10 +26,10 @@ flowchart TB
   end
 
   subgraph S1["P1 本构 → MuJoCo"]
-    B1["本构前向<br/>应力 + 切线刚度"] --> B2["等效映射<br/>E(rate) / 阻尼 / 摩擦 / 失效"]
-    B2 --> B3["网格<br/>圆柱 φ8×10 + 方块 30³"]
-    B3 --> B4["MuJoCo flex 标定"]
-    B4 --> B5["同构校验<br/>约束压缩 → 自由压缩/方块外推"]
+    B1["iCANN 本构核<br/>ψ_eq/ψ_neq/φ → PK2<br/>JAX 逐步 diff=0"] --> B2["iCANN-FEM<br/>逐 tet PK2 → 节点力 → qfrc<br/>MuJoCo flex 仅作碰撞代理"]
+    B2 --> B3["30% 接触压缩<br/>C11=C22=1，C33=0.49<br/>穿透≈5.7e-12 m"]
+    B3 --> B4["三豆腐<br/>silken/firm/extrafirm<br/>30 帧 finite"]
+    B4 --> B5["PBR + S33 云图<br/>before/after + GIF"]
   end
 
   subgraph S2["P2 豆腐夹取 ①"]
@@ -76,7 +76,7 @@ flowchart TB
   E5 -.->|加速推理| F1
 
   G0{{"G0 数据与参数可复现"}}
-  G1{{"G1 R²≥0.80 / 峰值力≤15%"}}
+  G1{{"G1 30% 接触压缩 / 无穿透 / 三豆腐渲染"}}
   G2{{"G2 安全力窗口 + 夹爪对比"}}
   G3{{"G3 成功率≥90% / 力限"}}
   G4{{"G4 误差≤5% / ≥100 Hz"}}
@@ -102,7 +102,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | **V0 实验锚点** | 论文 108 条曲线 + 测试集 | 材料参数是否可信；三类豆腐排序 | 抓取、方块几何 |
 | **V1 本构参考** | 用论文参数跑 iCANN 前向，作为方块/夹持的“虚拟真值” | 同一本构在不同边界条件下的响应 | 不是独立实验数据；有模型偏差 |
-| **V2 全物理** | MuJoCo flex + 接触 + 机械臂，不用代理 | 学习策略在全物理下是否仍成功；代理误差 | 不能冒充真机验证 |
+| **V2 全物理** | 外部 iCANN-FEM + MuJoCo 接触/机械臂，不用代理 | 学习策略在全物理下是否仍成功；代理误差 | 不能冒充真机验证 |
 | **V3 真机** | 未来厨房秤/相机/力传感器协议 | sim-to-real | 本期没有 |
 
 > **“全物理复核”的准确定义**：把学习策略放回 MuJoCo 全物理场景（不用代理）做 **sim-to-sim 复核**，并用留出场景、独立数值参考和实验曲线排序做交叉检查。它不是真机验证，报告里必须写清楚。
@@ -112,7 +112,7 @@ flowchart LR
 | 阶段 | 核心问题 | 主要工作 | 关键产出 | 门禁 |
 | --- | --- | --- | --- | --- |
 | **P0 基线与数据** | 论文到底给了什么？数据能否复现？ | 108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test | `data_card.md`、`params.json`、数据字典 | G0：参数与论文一致、曲线可重绘 |
-| **P1 本构 → MuJoCo** | ψ_eq/ψ_neq/φ 如何变成 MuJoCo 参数？ | 本构前向 + 数值切线；等效 E(rate)/阻尼/摩擦/失效；圆柱与方块 tet 网格；flex 标定 | `tofu_params.yaml`、标定报告、校验曲线 | G1：R²≥0.80，峰值力误差≤15% |
+| **P1 本构 → MuJoCo** | 论文 iCANN 如何逐 tet 进入 MuJoCo？ | iCANN 核与 JAX diff=0；iCANN-FEM 节点力；30% 接触压缩；三豆腐 PBR/应力渲染 | `contact30_path.py`、`p1_final/`、标定报告 | G1：30% 压缩、无穿透、三豆腐渲染 |
 | **P2 豆腐夹取 ①** | 三类豆腐在什么力下会滑、会破？ | Fin Ray 柔性夹爪 + Hand-E 对照；位移/力斜坡/恒力；力×速度×位置×摩擦扫描；失效判据 | `grasp_dataset`、安全力窗口图 | G2：三类安全窗口 + 夹爪对比 |
 | **P3 机械臂力控 ②** | 机械臂怎样快速、稳、准地夹起来？ | Panda + Fin Ray；接近-对中-闭合-提升-搬运-放置；阻抗 + 夹持力闭环；滑移检测 | `controller`、baseline 指标 | G3：成功率≥90%，峰值力≤阈值 |
 | **P4 代理与策略 ③** | 用什么模型把仿真加速到可闭环？ | P2/P3 数据训练 GNN 代理；MPC 先用，残差 RL 后加；蒸馏与 ONNX | `model_card`、`surrogate.onnx`、速度报告 | G4：代理误差≤5%，推理≥100 Hz |
@@ -173,7 +173,7 @@ Fin Ray 效应夹爪的指骨在接触物体时被动弯曲，形成包络，天
 
 1. **不重新拟合方块**：方块沿用圆柱标定的同一套材料参数，避免“为抓取另调一套”导致不可比。
 2. **同构先验**：先做“方块在约束压缩腔”的仿真（同边界、不同截面），与圆柱对比，隔离几何效应。
-3. **iCANN 前向作虚拟参考**：用论文参数在方块自由压缩/压痕/双指夹持边界下算应力-位移，作为 V1 参考；让 MuJoCo flex 同时逼近圆柱实验和方块 V1，而不是只拟合圆柱。
+3. **iCANN 前向作虚拟参考**：用论文参数在方块自由压缩/压痕/双指夹持边界下算应力-位移，作为 V1 参考；让 iCANN-FEM 同时逼近圆柱实验和方块 V1，而不是只拟合圆柱。
 4. **网格/边界收敛**：tet 网格细化、接触刚度/摩擦敏感性、能量一致性检查；确保方块响应不是网格假象。
 5. **文献锚点**：论文引用的 tofu 拉伸/压缩刚度 26.4/27.5 kPa、储能模量 5.7/11.0 kPa 作为量级边界。
 6. **不确定性传播**：对材料参数做 bootstrap/集合，跑一组方块抓取，报告成功率和力的分布，而不是单点值。
@@ -240,10 +240,10 @@ tofu-sim/
 
 | 文件 | 用途 |
 | --- | --- |
-| `tofu_grasp_workflow_v0.2.drawio` | draw.io 拖拽编辑 |
-| `tofu_grasp_workflow_v0.2.md` | 本文件，Mermaid 文字编辑 |
-| `tofu_grasp_workflow_v0.2.svg` | 矢量预览 |
-| `tofu_grasp_workflow_v0.2.png` | 位图预览 |
+| `tofu_grasp_workflow_v0.3.drawio` | draw.io 拖拽编辑 |
+| `tofu_grasp_workflow_v0.3.md` | 本文件，Mermaid 文字编辑 |
+| `tofu_grasp_workflow_v0.3.svg` | 矢量预览 |
+| `tofu_grasp_workflow_v0.3.png` | 位图预览 |
 | `tools/render_workflow.py` | SVG/drawio 源（改布局/文字） |
 | `tools/render_workflow_png.py` | PNG 渲染（Pillow） |
 

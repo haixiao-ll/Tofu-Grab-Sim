@@ -1,4 +1,4 @@
-# 完整 3D iCANN 复刻（P1 主线，WIP）
+# 完整 3D iCANN 复刻（JAX 真值 / NumPy 探索）
 
 > 目标：用论文原始模型逐点复现 `prediction_data`，再作为 MuJoCo/方块/夹持的参考。
 >

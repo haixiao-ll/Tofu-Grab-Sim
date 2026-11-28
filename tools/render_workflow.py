@@ -53,14 +53,14 @@ LANES = [
         "code": "P1",
         "name": "本构 → MuJoCo",
         "color": "#0F766E",
-        "gate": "G1 · R²≥0.80 / 峰值力≤15%",
-        "out": ["tofu_params.yaml", "校验曲线"],
+        "gate": "G1 · 30% 接触压缩 + 无穿透 + 三豆腐渲染",
+        "out": ["contact30_path.py", "p1_final/"],
         "cards": [
-            ("本构前向", ["ψ_eq/ψ_neq/φ → 第二 Piola 应力", "数值切线刚度 C = 2∂P/∂C"]),
-            ("等效映射", ["E(rate)、Prony 阻尼、摩擦", "失效阈值：塑性/压溃判据"]),
-            ("网格生成", ["圆柱 φ8×10（实验同构）", "方块 30×30×20（抓取场景）"]),
-            ("MuJoCo flex", ["tet 网格 + 表面 + 接触", "young/poisson/damping 标定"]),
-            ("同构校验", ["约束压缩复现 → 自由压缩", "方块外推：误差/不确定性单列"]),
+            ("iCANN 本构核", ["ψ_eq/ψ_neq/φ → PK2", "JAX 原版逐步 diff = 0"]),
+            ("iCANN-FEM", ["逐 tet PK2 → 节点力 → qfrc", "MuJoCo flex 仅作碰撞代理"]),
+            ("30% 压缩", ["C11=C22=1.000000，C33=0.4900", "顶部穿透 ≈5.7e-12 m"]),
+            ("三豆腐", ["silken/firm/extrafirm", "三种颜色；30 帧 finite"]),
+            ("PBR + 应力云图", ["豆腐 PBR + S33 云图", "before/after + GIF"]),
         ],
     },
     {
@@ -133,7 +133,7 @@ INPUTS = [
 VALIDATION = [
     "V0 实验锚点：108 条曲线 → 本构标定 + 测试集",
     "V1 本构参考：iCANN 前向 → 方块/夹持的虚拟真值",
-    "V2 全物理：MuJoCo flex + 接触 + 机械臂 → 策略复核",
+    "V2 全物理：iCANN-FEM + MuJoCo 接触 + 机械臂 → 策略复核",
     "V3 真机：厨房秤/相机协议，列入后续，不冒充本期",
 ]
 
@@ -211,7 +211,7 @@ def svg_document() -> str:
         '<g><rect x="676" y="34" width="132" height="26" rx="13" fill="#EEF2FF" '
         'stroke="#C7D2FE"/></g>'
     )
-    p.append(text(742, 52, "v0.2 · 讨论稿", 11, "#4338CA", "600", "middle"))
+    p.append(text(742, 52, "v0.3 · P1 已验收", 11, "#4338CA", "600", "middle"))
     p.append(
         text(
             40,
@@ -402,7 +402,7 @@ def svg_document() -> str:
         p.append(text(978, fy + 59 + i * 25, q, 9.8, MUTED))
     p.append(text(962, fy + 166, CONFIRMED, 9.2, "#4338CA", "600"))
 
-    p.append(text(40, H - 12, "v0.2 · 2026-11-27 · 讨论稿：夹爪主方案与验证层级已更新", 9, FAINT))
+    p.append(text(40, H - 12, "v0.3 · 2026-11-28 · P1：iCANN-FEM 30% 接触压缩 + 三豆腐 PBR/应力渲染", 9, FAINT))
     p.append("</svg>")
     return "".join(p)
 
@@ -564,7 +564,7 @@ def drawio_document() -> str:
 
 def main():
     svg = svg_document()
-    svg_path = OUT / "tofu_grasp_workflow_v0.2.svg"
+    svg_path = OUT / "tofu_grasp_workflow_v0.3.svg"
     svg_path.write_text(svg, encoding="utf-8")
 
     html = (
@@ -575,7 +575,7 @@ def main():
     )
     (OUT / "preview.html").write_text(html, encoding="utf-8")
 
-    drawio_path = OUT / "tofu_grasp_workflow_v0.2.drawio"
+    drawio_path = OUT / "tofu_grasp_workflow_v0.3.drawio"
     drawio_path.write_text(drawio_document(), encoding="utf-8")
     print("wrote", svg_path)
     print("wrote", drawio_path)

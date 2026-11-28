@@ -2,12 +2,12 @@
 
 面向家用机器人场景的 **豆腐抓取仿真与学习** 项目：以 Boes et al. (JMPS 2026) 的 iCANN 本构和 Zenodo 实验数据为材料基准，在 MuJoCo 中建立 silken / firm / extrafirm 三类豆腐、Panda 机械臂 + Fin Ray 柔性夹爪的抓取仿真，并用 GNN 代理 + MPC / 残差 RL 做闭环。
 
-> 当前状态：**P0 数据 + P1 iCANN-FEM 30% 约束压缩**。已完成三类豆腐 30% 接触压缩与 MuJoCo 3D 渲染；P2 抓取/P3 学习待做。
+> 当前状态：**P0 数据 + P1 iCANN-FEM 30% 约束压缩与三豆腐渲染**。P2 抓取/P3 学习待做。
 
 ## 文档
 
-- [技术路线 v0.2](<docs/00_workflow/tofu_grasp_workflow_v0.2.md>)
-- [可编辑 draw.io 图](<docs/00_workflow/tofu_grasp_workflow_v0.2.drawio>)
+- [技术路线 v0.3](<docs/00_workflow/tofu_grasp_workflow_v0.3.md>)
+- [可编辑 draw.io 图](<docs/00_workflow/tofu_grasp_workflow_v0.3.drawio>)
 - [Fin Ray 夹爪设计参考](<docs/02_design/gripper_finray.md>)
 - [决策记录](<docs/01_requirements/decisions.md>)
 - [数据卡（全量 123）](<docs/03_data/data_card.md>)
@@ -15,8 +15,9 @@
 - [paper108 清单](<docs/03_data/paper108_manifest.md>)
 - [应力符号核对](<docs/03_data/sign_convention.md>)
 - [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
-- [iCANN 前向重实现（WIP）](<docs/03_data/icann_reimplementation.md>)
+- [iCANN 前向重实现（JAX 真值/NumPy 探索）](<docs/03_data/icann_reimplementation.md>)
 - [iCANN-FEM × MuJoCo 30% 压缩](<docs/02_design/icann_fem.md>)
+- [P1 渲染/接触验收要求](<docs/01_requirements/p1_render_acceptance.md>)
 - [调试知识库](<docs/07_debug/knowledge_base.md>)
 
 ## 目录
@@ -36,7 +37,7 @@ tools/            图表渲染等辅助脚本
 
 - Python 3.12（`Tofu-Sim` conda 环境）
 - MuJoCo 4.0.1
-- 依赖：`numpy scipy pandas matplotlib pyyaml pydantic pyarrow pytest tqdm rich`
+- 依赖：`numpy scipy pandas matplotlib pyyaml pydantic pyarrow pytest tqdm rich`；渲染：`pyvista` + `Pillow`
 
 ```bash
 conda activate Tofu-Sim
@@ -58,8 +59,14 @@ python scripts/extract_weights.py --config configs/data/zenodo.yaml
 # 4) 测试
 pytest -q
 
-# 5) P1 30% 压缩 + 3D 渲染
-python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20 --render-dir artifacts/render/p1_final
+# 5) P1 30% 压缩 + MuJoCo viewer
+python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20 --viewer
+
+# 6) 三种豆腐 + PyVista PBR/应力云图
+for t in silken firm extrafirm; do
+  python scripts/contact30_path.py --tofu $t --strain 0.30 --inc 30 --iters 20     --render-dir artifacts/render/p1_${t}_final
+  python scripts/render_pbr_stress.py     --traj artifacts/render/p1_${t}_final/trajectory.npz     --out artifacts/render/pbr_${t} --tofu $t
+done
 ```
 
 ## 约定

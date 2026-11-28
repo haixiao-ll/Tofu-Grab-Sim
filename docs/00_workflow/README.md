@@ -8,10 +8,10 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `tofu_grasp_workflow_v0.2.md` | 主文档：Mermaid 总览、验证层级、夹爪选型、工程质量、P0 问题 |
-| `tofu_grasp_workflow_v0.2.drawio` | draw.io 可编辑图 |
-| `tofu_grasp_workflow_v0.2.svg` | 矢量预览 |
-| `tofu_grasp_workflow_v0.2.png` | 位图预览 |
+| `tofu_grasp_workflow_v0.3.md` | 主文档：Mermaid 总览、验证层级、夹爪选型、工程质量、P0 问题 |
+| `tofu_grasp_workflow_v0.3.drawio` | draw.io 可编辑图 |
+| `tofu_grasp_workflow_v0.3.svg` | 矢量预览 |
+| `tofu_grasp_workflow_v0.3.png` | 位图预览 |
 | `preview.html` | 浏览器全屏预览（内嵌 SVG，当前为 v0.2） |
 
 ## 历史版本
@@ -27,7 +27,7 @@
 
 ## 修改流程
 
-1. 小改文字/阶段：直接改 `tofu_grasp_workflow_v0.2.md` 的 Mermaid 和表格。
+1. 小改文字/阶段：直接改 `tofu_grasp_workflow_v0.3.md` 的 Mermaid 和表格。
 2. 大改布局：改 `tools/render_workflow.py` 顶部的 `LANES`、`INPUTS`、`VALIDATION`、`ENGINEERING`、`CONFIRMED`，运行：
    ```bash
    python tools/render_workflow.py

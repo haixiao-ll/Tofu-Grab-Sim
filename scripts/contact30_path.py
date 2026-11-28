@@ -53,6 +53,7 @@ def main():
     p.add_argument("--log-dir", default="artifacts/logs/contact_path")
     p.add_argument("--render-dir", default="")
     p.add_argument("--fps", type=int, default=10)
+    p.add_argument("--show-chamber", action="store_true")
     p.add_argument("--viewer", action="store_true")
     a = p.parse_args()
 
@@ -68,6 +69,19 @@ def main():
     h0 = float(np.max(fem.rest[:, 2]))
     bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "top")
     mid = m.body_mocapid[bid]
+
+    # 视觉：三种豆腐不同颜色；默认隐藏透明多面碰撞腔（保留碰撞）
+    TOFU_RGBA = {
+        "silken": [0.98, 0.93, 0.80, 1.0],
+        "firm": [0.96, 0.86, 0.62, 1.0],
+        "extrafirm": [0.90, 0.76, 0.50, 1.0],
+    }
+    mat_tofu = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_MATERIAL, "tofu_mat")
+    mat_chamber = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_MATERIAL, "chamber")
+    if mat_tofu >= 0:
+        m.mat_rgba[mat_tofu] = TOFU_RGBA[a.tofu]
+    if mat_chamber >= 0 and not a.show_chamber:
+        m.mat_rgba[mat_chamber] = [0.0, 0.0, 0.0, 0.0]
 
     viewer = None
     if a.viewer:
@@ -87,11 +101,8 @@ def main():
         # 视觉：腔体半透明，突出豆腐；接触/物理不变
         for gid in range(m.ngeom):
             gname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, gid)
-            if gname not in ("top_platen", "bottom", "floor"):
-                m.geom_rgba[gid, 3] = 0.02
-        mat = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_MATERIAL, "tofu_mat")
-        if mat >= 0:
-            m.mat_rgba[mat] = [0.96, 0.86, 0.66, 1.0]
+            if a.show_chamber and gname not in ("top_platen", "bottom", "floor"):
+                m.geom_rgba[gid, 3] = 0.10
         renderer = mujoco.Renderer(m, height=480, width=640)
         cam = mujoco.MjvCamera()
         cam.lookat[:] = [0.0, 0.0, 0.0045]
@@ -100,6 +111,9 @@ def main():
         cam.elevation = -8
 
     x = fem.rest.copy()
+    traj_x: list[np.ndarray] = [x.copy()]
+    traj_pk2: list[np.ndarray] = [np.zeros((len(fem.elem), 3, 3))]
+    traj_ztop: list[float] = [float(h0)]
 
     def set_proxy():
         for j in np.where(free)[0]:
@@ -159,6 +173,9 @@ def main():
             if not ok:
                 break
         _, PK2 = fem.step_positions(x, a.dt_inc, cf)
+        traj_x.append(x.copy())
+        traj_pk2.append(np.asarray(PK2).copy())
+        traj_ztop.append(float(ztop))
         cmean = np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0)
         s33 = float(np.mean(PK2[:, 2, 2]) * fem.norm)
         finite = bool(np.all(np.isfinite(PK2)) and np.all(np.isfinite(x)))
@@ -207,6 +224,15 @@ def main():
             canvas.paste(before, (0, 0))
             canvas.paste(after, (before.width, 0))
             canvas.save(render_dir / "before_after.png")
+        np.savez(
+            render_dir / "trajectory.npz",
+            x=np.stack(traj_x) if traj_x else np.zeros((0, len(x), 3)),
+            PK2=np.stack(traj_pk2) if traj_pk2 else np.zeros((0, len(fem.elem), 3, 3)),
+            ztop=np.asarray(traj_ztop),
+            elems=fem.elem,
+            tofu=a.tofu,
+            norm=fem.norm,
+        )
         np.savez(
             render_dir / "final_state.npz",
             x=x,
