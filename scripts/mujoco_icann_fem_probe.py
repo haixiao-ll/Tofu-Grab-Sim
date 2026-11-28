@@ -17,8 +17,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
+def _bottom_ids(msh_path: Path) -> list[int]:
+    """读取 2.2 ASCII msh，返回 z≈0 的 0-based 节点下标。"""
+    ids: list[int] = []
+    with msh_path.open("r", encoding="ascii") as f:
+        lines = f.read().splitlines()
+    i = lines.index("$Nodes") + 1
+    n = int(lines[i]); i += 1
+    for k in range(n):
+        parts = lines[i + k].split()
+        z = float(parts[3])
+        if abs(z) < 1e-9:
+            ids.append(k)
+    return ids
+
+
 def build_xml(timestep: float = 2e-5) -> str:
     R, H, wall_t = 0.004, 0.010, 0.0005
+    msh = ROOT / "assets/mujoco/tofu_cyl.msh"
+    pins = " ".join(str(x) for x in _bottom_ids(msh))
     walls = []
     for j in range(16):
         th = 2 * np.pi * j / 16
@@ -88,8 +105,9 @@ def main() -> int:
     out.write_text(xml, encoding="utf-8")
     model = mujoco.MjModel.from_xml_path(str(out))
     data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
     fem = ICANNFem(args.tofu)
-    fem.bind_model(model)
+    fem.bind_model(model, data)
     mid = model.body_mocapid[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "top")]
     gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "top_platen")
     base_z = float(model.body_pos[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "top"), 2])

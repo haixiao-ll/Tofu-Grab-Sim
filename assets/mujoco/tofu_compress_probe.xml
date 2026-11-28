@@ -14,7 +14,7 @@
     </body>
     <flexcomp name="tofu" type="gmsh" file="tofu_cyl.msh" dim="3"
               mass="0.05" radius="0.0001" pos="0 0 0">
-      <elasticity young="260000" poisson="0.45" damping="10"/>
+      <elasticity young="26000" poisson="0.45" damping="10"/>
       <contact friction="0.6" contype="1" conaffinity="1"
                solref="0.05 1" solimp="0.8 0.9 0.001"/>
     </flexcomp>

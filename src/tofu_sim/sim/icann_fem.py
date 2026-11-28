@@ -132,13 +132,18 @@ class ICANNFem:
         self.step_batch = jax.jit(jax.vmap(step_one))
 
     # ------------------------------------------------------------------
-    def bind_model(self, model) -> None:
-        """绑定 MuJoCo flex 的顶点/单元/DOF。"""
+    def bind_model(self, model, data) -> None:
+        """绑定 MuJoCo flex 的顶点/单元/DOF。
+
+        用 `data.flexvert_xpos` 作为顶点坐标（包含 pinned 顶点）；
+        pinned 顶点的 bodyid=-1，不施加 qfrc，反力由约束承担。
+        """
         self.model = model
         self.elem = np.asarray(model.flex_elem).reshape(-1, 4)
         self.bodyid = np.asarray(model.flex_vertbodyid)
-        self.rest = np.asarray(model.body_pos[self.bodyid])
+        self.rest = np.asarray(data.flexvert_xpos).copy()
         self.dofadr = np.asarray(model.body_dofadr[self.bodyid])
+        self.free = self.bodyid >= 0
         X = self.rest[self.elem]
         Dm = np.stack([X[:, 1] - X[:, 0], X[:, 2] - X[:, 0], X[:, 3] - X[:, 0]], axis=2)
         self.Dm_inv = np.linalg.inv(Dm)
@@ -149,7 +154,7 @@ class ICANNFem:
         )
 
     def _kinematics(self, data):
-        x = np.asarray(data.xpos[self.bodyid])[self.elem]
+        x = np.asarray(data.flexvert_xpos)[self.elem]
         Ds = np.stack([x[:, 1] - x[:, 0], x[:, 2] - x[:, 0], x[:, 3] - x[:, 0]], axis=2)
         F = Ds @ self.Dm_inv
         C = np.einsum("mji,mjk->mik", F, F)
@@ -180,6 +185,7 @@ class ICANNFem:
         self.state = FemState(C_prev=C, Uv=np.asarray(Uv))
         f = self.nodal_forces(F, PK2)
         data.qfrc_applied[:] = 0.0
+        free = self.free
         for k in range(3):
-            data.qfrc_applied[self.dofadr + k] += f[:, k]
+            data.qfrc_applied[self.dofadr[free] + k] += f[free, k]
         return PK2
