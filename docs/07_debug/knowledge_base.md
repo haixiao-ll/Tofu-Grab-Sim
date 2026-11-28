@@ -91,3 +91,12 @@ python scripts/inspect_run_log.py --latest
 - `quasi_static_platen.py --model assets/mujoco/tofu_icann_struct.xml --strain 0.30`
 - 结果：`C33=0.89` 时 `S33` 从 -0.08 → -768 → -6329516，随后 NaN。
 - 说明不是 gmsh 网格个例；顶层/边界局部化与网格层数无关，需本构局部化正则或非局部模型。
+
+
+## KB-011 仿射初始化可稳定到 30%（材料试验，不是接触验证）
+
+- 命令：`quasi_static_platen.py --strain 0.30 --inc 30 --affine`
+- 每一步先把顶点设为 `x=rest*(1,1,ztop/H)`，底面 pinned，侧向腔体。
+- 结果：`C33: 0.98 → 0.49`，`S33: -0.08 → -3.76 kPa`，全程有限。
+- 意义：30% 的**位移控制材料路径**稳定，且没有整体平移。
+- 限制：这是 prescribed affine，不是上压头接触驱动的 30%；接触求解仍需从仿射解出发做小修正。

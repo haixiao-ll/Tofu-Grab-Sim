@@ -43,6 +43,7 @@ def main():
     p.add_argument("--tol", type=float, default=1e-4)
     p.add_argument("--dt-inc", type=float, default=0.01)
     p.add_argument("--log-dir", default="artifacts/logs/platen")
+    p.add_argument("--affine", action="store_true")
     p.add_argument("--viewer", action="store_true")
     a = p.parse_args()
 
@@ -77,6 +78,11 @@ def main():
 
     for inc in range(1, a.inc + 1):
         ztop = h0 * (1.0 - a.strain * inc / a.inc)
+        if a.affine:
+            scale = ztop / h0
+            x[:, 0] = fem.rest[:, 0]
+            x[:, 1] = fem.rest[:, 1]
+            x[:, 2] = fem.rest[:, 2] * scale
         x[top, 2] = ztop
         x[top, 0] = fem.rest[top, 0]
         x[top, 1] = fem.rest[top, 1]
@@ -92,6 +98,8 @@ def main():
             np.clip(dx, -a.dxmax, a.dxmax, out=dx)
             xt = x.copy()
             xt[free] += dx
+            if a.affine:
+                xt[:, 2] = fem.rest[:, 2] * (ztop / h0)
             xt[top, 2] = ztop
             xt[top, 0] = fem.rest[top, 0]
             xt[top, 1] = fem.rest[top, 1]
