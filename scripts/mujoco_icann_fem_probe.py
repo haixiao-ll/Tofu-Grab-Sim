@@ -29,7 +29,7 @@ def build_xml(timestep: float = 2e-5) -> str:
             f'<geom type="box" size="{wall_t/2:.6g} {half_tan:.6g} {H/2:.6g}" '
             f'pos="{x:.6g} {y:.6g} {H/2:.6g}" euler="0 0 {np.degrees(th):.6g}" '
             'contype="1" conaffinity="1" friction="0.6 0.005 0.0001" '
-            'solref="0.05 1" solimp="0.8 0.9 0.001"/>'
+            'solref="0.0001 1" solimp="0.99 0.999 0.0001"/>'
         )
     return f"""<mujoco model="tofu_icann_fem">
   <size memory="512M"/>
@@ -38,17 +38,17 @@ def build_xml(timestep: float = 2e-5) -> str:
   <worldbody>
     <geom name="bottom" type="box" size="0.006 0.006 0.0005" pos="0 0 -0.0005"
           contype="1" conaffinity="1" friction="0.6 0.005 0.0001"
-          solref="0.05 1" solimp="0.8 0.9 0.001"/>
+          solref="0.0001 1" solimp="0.99 0.999 0.0001"/>
     {''.join(walls)}
     <body name="top" mocap="true" pos="0 0 {H + 0.0005:.6g}">
       <geom name="top_platen" type="box" size="0.005 0.005 0.0005" mass="0.05"
             contype="1" conaffinity="1" friction="0.6 0.005 0.0001"
-            solref="0.05 1" solimp="0.8 0.9 0.001"/>
+            solref="0.0001 1" solimp="0.99 0.999 0.0001"/>
     </body>
     <flexcomp name="tofu" type="gmsh" file="tofu_cyl.msh" dim="3"
               mass="0.05" radius="0.0001" pos="0 0 0">
       <contact friction="0.6" contype="1" conaffinity="1"
-               solref="0.05 1" solimp="0.8 0.9 0.001"/>
+               solref="0.0001 1" solimp="0.99 0.999 0.0001"/>
     </flexcomp>
   </worldbody>
 </mujoco>"""
