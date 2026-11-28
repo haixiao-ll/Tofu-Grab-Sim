@@ -70,3 +70,12 @@
 2. 符号约定：内部压缩为正，还是统一成论文的负号？（D2，等你看论文位置）
 3. 平滑：复刻论文 Gaussian（8/3/3 样本），还是 Savitzky–Golay？（D3，默认论文 Gaussian）
 4. 速率：用实测加载速率，还是继续用 20/40/60 标称标签？（D4，默认实测）
+
+
+## D010 MuJoCo 材料：iCANN-FEM，不是 SVK
+
+- 状态：已确认（A 路线）
+- 论文没有用 Saint Venant–Kirchhoff；SVK 只是 MuJoCo flex 原生本构，不能称为论文复刻。
+- 决定：每个 tet 用论文 iCANN 计算 PK2，组装节点力写入 `qfrc_applied`；MuJoCo 只负责接触/机器人。
+- 当前：本构核与论文原版逐步 diff=0；MuJoCo 接触/自由度耦合仍在调试。
+- 参考：`docs/02_design/icann_fem.md`。
