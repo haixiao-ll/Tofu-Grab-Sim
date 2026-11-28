@@ -104,3 +104,13 @@
 - P2：必须补齐 Blender 或 3DGS 外观层；应力云图必须做**接触/边缘应力场**，不能只给均匀场。
 - 工程质量基线：日志（JSONL）、知识库、交付完整度（脚本+配置+日志+渲染+验收单+复现命令）贯穿 P0–P5。
 - 参考：`docs/01_requirements/engineering_baseline.md`、`docs/01_requirements/p1_render_acceptance.md`。
+
+
+## D014 渲染架构：内置 viewer 只做调试，PBR/3DGS 走独立层
+
+- 状态：已确认
+- `mujoco.viewer` 只做物理/接触/形变调试，支持材质/纹理但不支持完整 PBR/SSAO/3DGS。
+- P1 渲染验收用 PyVista PBR + S33；P2 做自定义集成 viewer（MuJoCo 物理 + PyVista/3DGS 外观）。
+- 3DGS 不能直接作为 MuJoCo geom/material；只能作为外观层，由自定义渲染器合成。
+- 物理分工：iCANN-FEM 算本构/应力；MuJoCo 算碰撞/接触/刚体；viewer 不是物理来源。
+- 参考：`docs/02_design/rendering_architecture.md`。
