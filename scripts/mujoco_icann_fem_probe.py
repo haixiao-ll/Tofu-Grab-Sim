@@ -66,6 +66,7 @@ def build_xml(timestep: float = 2e-5) -> str:
               mass="0.05" radius="0.0001" pos="0 0 0">
       <contact friction="0.6" contype="1" conaffinity="1"
                solref="0.0001 1" solimp="0.99 0.999 0.0001"/>
+      <pin id="{pins}"/>
     </flexcomp>
   </worldbody>
 </mujoco>"""

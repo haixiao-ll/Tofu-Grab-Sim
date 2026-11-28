@@ -143,7 +143,7 @@ class ICANNFem:
         self.bodyid = np.asarray(model.flex_vertbodyid)
         self.rest = np.asarray(data.flexvert_xpos).copy()
         self.dofadr = np.asarray(model.body_dofadr[self.bodyid])
-        self.free = self.bodyid >= 0
+        self.free = self.dofadr >= 0
         X = self.rest[self.elem]
         Dm = np.stack([X[:, 1] - X[:, 0], X[:, 2] - X[:, 0], X[:, 3] - X[:, 0]], axis=2)
         self.Dm_inv = np.linalg.inv(Dm)
