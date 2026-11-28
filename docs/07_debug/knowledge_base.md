@@ -132,3 +132,12 @@ python scripts/inspect_run_log.py --latest
 - 三豆腐：`contact30_path.py --tofu {silken,firm,extrafirm}`，颜色分别为浅奶油/米黄/深米色。
 - PBR/应力：`render_pbr_stress.py` 读 `trajectory.npz`，输出 `artifacts/render/pbr_*`。
 - 3DGS 未用于 P1：3DGS 是外观重建，不直接给出应力场；当前采用 PyVista PBR/SSAO + S33 colorbar。
+
+
+## KB-015 P2 夹爪力窗口（刚体基线）
+
+- 场景：`assets/mujoco/p2_finray_*.xml` / `p2_rigid_*.xml`。
+- Fin Ray 等效：3 段铰链 + 扭转弹簧 + 软垫；刚性基线：Hand-E 等效平行夹爪。
+- 圆柱 r=10 mm：Fin Ray 成功窗口约 18–20 mm，刚性 ≥12 mm。
+- 方块 30×30×20 mm：Fin Ray 18–20 mm，22 mm 过深失败；刚性 10–22 mm 全成功。
+- 结论：Fin Ray 峰值力低、窗口窄；P2 豆腐软体尚未完成，不能把刚体结果当豆腐。
