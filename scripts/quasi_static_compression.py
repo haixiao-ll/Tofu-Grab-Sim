@@ -42,8 +42,11 @@ def main():
     p.add_argument("--iters", type=int, default=20)
     p.add_argument("--relax", type=float, default=0.02)
     p.add_argument("--k", type=float, default=200.0)
-    p.add_argument("--cap", type=float, default=2.0)
+    p.add_argument("--cap", type=float, default=5.0)
     p.add_argument("--dxmax", type=float, default=1e-5)
+    p.add_argument("--dt-inc", type=float, default=0.01)
+    p.add_argument("--tol", type=float, default=1e-2)
+    p.add_argument("--ls", type=int, default=6)
     p.add_argument("--viewer", action="store_true")
     a = p.parse_args()
 
@@ -70,27 +73,42 @@ def main():
         viewer.cam.azimuth = 45
         viewer.cam.elevation = -20
 
-    dt = a.press / (a.inc * max(a.iters, 1))
+    def residual_at(xx, z):
+        d.mocap_pos[mid] = [0, 0, z]
+        for j in np.where(free)[0]:
+            adr = fem.dofadr[j]
+            d.qpos[adr : adr + 3] = xx[j] - m.body_pos[fem.bodyid[j]]
+        mujoco.mj_forward(m, d)
+        cc = cf_on_flex(m, d, len(xx))
+        np.clip(cc, -a.cap, a.cap, out=cc)
+        ff, _ = fem.forces_at(xx)
+        return ff + cc, cc
+
     for inc in range(1, a.inc + 1):
         z = base - a.press * inc / a.inc
-        cf = np.zeros_like(x)
+        R, cf = residual_at(x, z)
         it = 0
         for it in range(a.iters):
-            d.mocap_pos[mid] = [0, 0, z]
-            for j in np.where(free)[0]:
-                adr = fem.dofadr[j]
-                d.qpos[adr : adr + 3] = x[j] - m.body_pos[fem.bodyid[j]]
-            mujoco.mj_forward(m, d)
-            cf = cf_on_flex(m, d, len(x))
-            np.clip(cf, -a.cap, a.cap, out=cf)
-            f, _ = fem.forces_at(x)
-            R = f + cf
-            if np.max(np.abs(R[free])) < 1e-3:
+            n0 = float(np.max(np.abs(R[free])))
+            if n0 < a.tol:
                 break
             dx = a.relax * R[free] / a.k
             np.clip(dx, -a.dxmax, a.dxmax, out=dx)
-            x[free] += dx
-        f, PK2 = fem.step_positions(x, dt * max(it + 1, 1), cf)
+            accepted = False
+            for _ in range(a.ls):
+                xt = x.copy()
+                xt[free] += dx
+                Rt, cft = residual_at(xt, z)
+                nt = float(np.max(np.abs(Rt[free])))
+                if nt < n0:
+                    x = xt
+                    R, cf = Rt, cft
+                    accepted = True
+                    break
+                dx *= 0.5
+            if not accepted:
+                break
+        f, PK2 = fem.step_positions(x, a.dt_inc, cf)
         if viewer is not None:
             for j in np.where(free)[0]:
                 adr = fem.dofadr[j]
