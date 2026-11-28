@@ -26,7 +26,9 @@ def contact_force(model, data, n_vert):
         mujoco.mj_contactForce(model, data, i, f)
         R = c.frame.reshape(3, 3)
         fw = R.T @ f[:3]
-        if c.geom2 == -1:
+        if c.geom1 == -1:
+            fw = -fw
+        elif c.geom2 == -1:
             fw = fw
         j = int(np.argmin(np.sum((data.flexvert_xpos - c.pos) ** 2, axis=1)))
         out[j] += fw

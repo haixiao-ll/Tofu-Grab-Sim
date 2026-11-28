@@ -26,7 +26,9 @@ def cf_on_flex(m, d, n):
         mujoco.mj_contactForce(m, d, i, f)
         R = c.frame.reshape(3, 3)
         fw = R.T @ f[:3]
-        if c.geom2 == -1:
+        if c.geom1 == -1:
+            fw = -fw
+        elif c.geom2 == -1:
             fw = fw
         j = int(np.argmin(np.sum((d.flexvert_xpos - c.pos) ** 2, axis=1)))
         out[j] += fw
@@ -55,6 +57,10 @@ def main():
     log.event("config", **vars(a))
     m = mujoco.MjModel.from_xml_path(str(ROOT / "assets/mujoco/p2_finray_tofu_coarse.xml"))
     d = mujoco.MjData(m)
+    # 只让最下端指垫参与碰撞，避免上/中段指垫压豆腐顶面
+    for gid in (2, 4, 8, 10):
+        m.geom_contype[gid] = 0
+        m.geom_conaffinity[gid] = 0
     mujoco.mj_forward(m, d)
     fem = ICANNFem(a.tofu)
     fem.bind_model(m, d)
@@ -136,9 +142,9 @@ def main():
         if i == a.inc:
             for k in range(min(d.ncon, 20)):
                 c = d.contact[k]
-                if c.geom1 == -1 or c.geom2 == -1:
+                if (c.geom1 == -1 or c.geom2 == -1) and (c.geom1 not in (-1, 0) or c.geom2 not in (-1, 0)):
                     f = np.zeros(6); mujoco.mj_contactForce(m, d, k, f)
-                    print("  contact", c.geom1, c.geom2, "pos", np.round(c.pos, 4), "normal", np.round(c.frame[:3], 3), "f", np.round(f[:3], 3))
+                    print("  finger contact", c.geom1, c.geom2, "pos", np.round(c.pos, 4), "normal", np.round(c.frame[:3], 3), "f", np.round(f[:3], 3))
         if not np.all(np.isfinite(x)):
             break
     log.close()
