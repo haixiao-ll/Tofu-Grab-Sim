@@ -50,23 +50,29 @@ def main():
     g = np.array([0.0, 0.0, -9.81])
 
     def contact_forces(xx, close, lift):
-        f = np.zeros_like(x)
-        # 桌面
+        f = np.zeros_like(xx)
         z = xx[:, 2]
+        # 桌面
         below = z < 0
         f[below, 2] += -a.kn * z[below]
-        # 两侧指垫平面（内侧面）
+        # 两侧指垫：把总法向/摩擦均布到近表面带，避免只拉几个节点
         xl = -0.028 + close + 0.0044
         xr = 0.028 - close - 0.0044
-        left = (xx[:, 0] < xl) & (x[:, 2] > -0.001) & (x[:, 2] < 0.021)
-        right = (xx[:, 0] > xr) & (x[:, 2] > -0.001) & (x[:, 2] < 0.021)
-        nl = a.kn * (xl - x[left, 0])
-        nr = a.kn * (x[right, 0] - xr)
-        f[left, 0] += nl
-        f[right, 0] -= nr
-        if lift > 0:
-            f[left, 2] += np.minimum(a.mu * nl, 2.0)
-            f[right, 2] += np.minimum(a.mu * nr, 2.0)
+        band = (z > -0.001) & (z < 0.021)
+        left_band = band & (xx[:, 0] < xl + 0.0030)
+        right_band = band & (xx[:, 0] > xr - 0.0030)
+        if np.any(left_band):
+            pen = max(0.0, xl - float(np.min(xx[left_band, 0])))
+            n = a.kn * pen
+            f[left_band, 0] += n / np.sum(left_band)
+            if lift > 0:
+                f[left_band, 2] += min(a.mu * n, 3.0) / np.sum(left_band)
+        if np.any(right_band):
+            pen = max(0.0, float(np.max(xx[right_band, 0])) - xr)
+            n = a.kn * pen
+            f[right_band, 0] -= n / np.sum(right_band)
+            if lift > 0:
+                f[right_band, 2] += min(a.mu * n, 3.0) / np.sum(right_band)
         return np.clip(f, -100, 100)
 
     def eval_state(xx, close, lift):
