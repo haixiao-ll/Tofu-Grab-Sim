@@ -33,6 +33,7 @@ def main():
 
     p = argparse.ArgumentParser()
     p.add_argument("--tofu", default="silken")
+    p.add_argument("--model", default="assets/mujoco/tofu_icann_fem.xml")
     p.add_argument("--strain", type=float, default=0.30)
     p.add_argument("--inc", type=int, default=30)
     p.add_argument("--iters", type=int, default=50)
@@ -48,7 +49,7 @@ def main():
     log = RunLogger(a.log_dir, f"{a.tofu}_strain{a.strain:.2f}")
     log.event("config", **vars(a))
 
-    m = mujoco.MjModel.from_xml_path(str(ROOT / "assets/mujoco/tofu_icann_fem.xml"))
+    m = mujoco.MjModel.from_xml_path(str(ROOT / a.model))
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     fem = ICANNFem(a.tofu)
