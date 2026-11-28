@@ -60,3 +60,30 @@ python scripts/mujoco_icann_fem_probe.py --tofu silken --press 0.0002 --steps 50
 ```
 
 > 注意：该探针目前只验证耦合路径，不作为定量结果。
+
+
+## 7. 混合架构已跑通（小变形）
+
+`scripts/hybrid_compression.py` 用 MuJoCo flex 作为**运动学碰撞代理/视觉网格**：
+
+- 每步把 FEM 顶点写进 flex qpos；
+- MuJoCo `mj_step` 计算压头/腔体/底面接触；
+- 接触力回传 FEM，iCANN 推进内部状态和顶点；
+- 机械臂/压头仍由 MuJoCo 刚体负责，可用内置 viewer 查看。
+
+2% 压缩（silken，press=0.2 mm，1000 步）：
+
+```text
+C mean = [1.00003, 1.00003, 0.98052]
+S33 = -0.0778 kPa
+```
+
+试样是**轴向压缩、侧向≈1**，不再是整体平移；说明接触链和 iCANN-FEM 已经耦合起来。
+
+运行：
+
+```bash
+python scripts/hybrid_compression.py --tofu silken --steps 1000 --press 0.0002 --viewer
+```
+
+限制：5% 以上会过冲/NaN，需要子步/阻尼/接触参数继续标定；P1 尚未完成。
