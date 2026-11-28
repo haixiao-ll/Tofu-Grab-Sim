@@ -133,6 +133,12 @@ def main():
                   zmax=float(x[:,2].max()), it=it, C=cm, ncon=int(d.ncon))
         print("lift", i, "C", cm, "z", x[:,2].min(), x[:,2].max(), "ncon", d.ncon, "it", it,
               "flex contacts", contact_info(), "lift q", d.qpos[az], "car", d.qpos[al], d.qpos[ar])
+        if i == a.inc:
+            for k in range(min(d.ncon, 20)):
+                c = d.contact[k]
+                if c.geom1 == -1 or c.geom2 == -1:
+                    f = np.zeros(6); mujoco.mj_contactForce(m, d, k, f)
+                    print("  contact", c.geom1, c.geom2, "pos", np.round(c.pos, 4), "normal", np.round(c.frame[:3], 3), "f", np.round(f[:3], 3))
         if not np.all(np.isfinite(x)):
             break
     log.close()
