@@ -64,13 +64,15 @@ def main():
         if np.any(left_band):
             pen = max(0.0, xl - float(np.min(xx[left_band, 0])))
             n = a.kn * pen
-            f[left_band, 0] += n / np.sum(left_band)
+            nn = n / np.sum(left_band)
+            f[left_band, 0] += nn
             if lift > 0:
                 f[left_band, 2] += min(a.mu * n, 3.0) / np.sum(left_band)
         if np.any(right_band):
             pen = max(0.0, float(np.max(xx[right_band, 0])) - xr)
             n = a.kn * pen
-            f[right_band, 0] -= n / np.sum(right_band)
+            nn = n / np.sum(right_band)
+            f[right_band, 0] -= nn
             if lift > 0:
                 f[right_band, 2] += min(a.mu * n, 3.0) / np.sum(right_band)
         return np.clip(f, -100, 100)
