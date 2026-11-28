@@ -31,8 +31,8 @@ class FemState:
 
 
 def _import_original():
+    cwd = os.getcwd()
     sys.path.insert(0, str(MODEL_ROOT))
-    os.chdir(MODEL_ROOT)
     import jax
     import jax.numpy as jnp
     from jax.scipy.linalg import expm
@@ -44,6 +44,7 @@ def _import_original():
         mod_deviator_invars,
         nye2ten,
     )
+    os.chdir(cwd)
 
     return jax, jnp, expm, iCANNve_feature_explicit_solid, basic_invars, deviator_invars, \
         generating_function_square_root, mod_deviator_invars, nye2ten

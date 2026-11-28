@@ -1,5 +1,7 @@
 # 调试知识库
 
+> 2026-11-28 清理说明：早期 `hybrid_compression.py`、`quasi_static_*`、`mujoco_*_probe.py` 已删除；当前唯一入口是 `scripts/contact30_path.py`。下面旧命令只作为历史记录。
+
 > 规则：每次出现 NaN / 不收敛 / 接触丢失，先看 `events.jsonl`，再把可复现结论写进本文件。
 > 日志目录：`artifacts/logs/<case>/<tofu>_..._<timestamp>/events.jsonl`
 
@@ -108,7 +110,16 @@ python scripts/inspect_run_log.py --latest
 - 每个增量：先给仿射初值，再求上压头/腔体接触平衡（`mj_forward` + `mj_contactForce`），最后推进 iCANN。
 - 结果（三个 tofu）：
   - `C11=C22≈1.000000`，`C33≈0.4900`（λ=0.7）；
-  - `ncon=119` 全程保持；
+  - `ncon=245`（细网格）全程保持；
   - `rmax≈0.02 N`，`finite=True`；
   - `S33`：silken -3.76 kPa、firm -25.53 kPa、extrafirm -31.15 kPa。
 - 说明：整体平移已消失；30% 接触路径稳定。仿射只是初值，最终状态由接触平衡残差决定。
+
+
+## KB-013 最终 30% 细网格 + 渲染（2026-11-28）
+
+- 细网格：1186 顶点 / 5015 tets，体积 500.2 mm³；与粗网格同一 30% 路径。
+- `contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20`
+- 结果：`C11=C22=1.000000`，`C33=0.4900`，`ncon=245`，顶部穿透 `5.7e-12 m`，30 帧 finite。
+- 渲染：`artifacts/render/p1_final/`（`before_after.png`、`compression.gif`、`frame_030.png`）。
+- 视觉：豆腐材质暖白、双方向光、腔体透明度 0.10/渲染 0.02；图像仍为 MuJoCo 低多边形网格。

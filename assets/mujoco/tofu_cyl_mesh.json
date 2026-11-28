@@ -1,9 +1,0 @@
-{
-  "n_nodes": 440,
-  "n_tets": 1628,
-  "volume_mm3": 497.29992240023824,
-  "diameter_m": 0.008,
-  "height_m": 0.01,
-  "mesh_size_m": 0.0012,
-  "msh": "assets/mujoco/tofu_cyl.msh"
-}

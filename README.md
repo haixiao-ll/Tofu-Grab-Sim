@@ -2,7 +2,7 @@
 
 面向家用机器人场景的 **豆腐抓取仿真与学习** 项目：以 Boes et al. (JMPS 2026) 的 iCANN 本构和 Zenodo 实验数据为材料基准，在 MuJoCo 中建立 silken / firm / extrafirm 三类豆腐、Panda 机械臂 + Fin Ray 柔性夹爪的抓取仿真，并用 GNN 代理 + MPC / 残差 RL 做闭环。
 
-> 当前状态：**P0 数据与工程基线**。仿真与学习代码尚未开始，先保证数据、参数、实验协议和工程骨架可复现。
+> 当前状态：**P0 数据 + P1 iCANN-FEM 30% 约束压缩**。已完成三类豆腐 30% 接触压缩与 MuJoCo 3D 渲染；P2 抓取/P3 学习待做。
 
 ## 文档
 
@@ -16,6 +16,8 @@
 - [应力符号核对](<docs/03_data/sign_convention.md>)
 - [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
 - [iCANN 前向重实现（WIP）](<docs/03_data/icann_reimplementation.md>)
+- [iCANN-FEM × MuJoCo 30% 压缩](<docs/02_design/icann_fem.md>)
+- [调试知识库](<docs/07_debug/knowledge_base.md>)
 
 ## 目录
 
@@ -55,6 +57,9 @@ python scripts/extract_weights.py --config configs/data/zenodo.yaml
 
 # 4) 测试
 pytest -q
+
+# 5) P1 30% 压缩 + 3D 渲染
+python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20 --render-dir artifacts/render/p1_final
 ```
 
 ## 约定

@@ -41,6 +41,7 @@ def main():
 
     p = argparse.ArgumentParser()
     p.add_argument("--tofu", default="silken")
+    p.add_argument("--model", default="assets/mujoco/tofu_icann_fem.xml")
     p.add_argument("--strain", type=float, default=0.30)
     p.add_argument("--inc", type=int, default=30)
     p.add_argument("--iters", type=int, default=20)
@@ -50,13 +51,15 @@ def main():
     p.add_argument("--cap", type=float, default=5.0)
     p.add_argument("--dt-inc", type=float, default=0.01)
     p.add_argument("--log-dir", default="artifacts/logs/contact_path")
+    p.add_argument("--render-dir", default="")
+    p.add_argument("--fps", type=int, default=10)
     p.add_argument("--viewer", action="store_true")
     a = p.parse_args()
 
     log = RunLogger(a.log_dir, f"{a.tofu}_strain{a.strain:.2f}")
     log.event("config", **vars(a))
 
-    m = mujoco.MjModel.from_xml_path(str(ROOT / "assets/mujoco/tofu_icann_fem.xml"))
+    m = mujoco.MjModel.from_xml_path(str(ROOT / a.model))
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     fem = ICANNFem(a.tofu)
@@ -71,12 +74,51 @@ def main():
         import mujoco.viewer
 
         viewer = mujoco.viewer.launch_passive(m, d)
-        viewer.cam.lookat[:] = [0, 0, 0.005]
-        viewer.cam.distance = 0.05
-        viewer.cam.azimuth = 45
-        viewer.cam.elevation = -20
+        viewer.cam.lookat[:] = [0, 0, 0.0045]
+        viewer.cam.distance = 0.032
+        viewer.cam.azimuth = 35
+        viewer.cam.elevation = -8
+
+    renderer = None
+    cam = None
+    render_dir = Path(a.render_dir) if a.render_dir else None
+    if render_dir is not None:
+        render_dir.mkdir(parents=True, exist_ok=True)
+        # 视觉：腔体半透明，突出豆腐；接触/物理不变
+        for gid in range(m.ngeom):
+            gname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, gid)
+            if gname not in ("top_platen", "bottom", "floor"):
+                m.geom_rgba[gid, 3] = 0.02
+        mat = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_MATERIAL, "tofu_mat")
+        if mat >= 0:
+            m.mat_rgba[mat] = [0.96, 0.86, 0.66, 1.0]
+        renderer = mujoco.Renderer(m, height=480, width=640)
+        cam = mujoco.MjvCamera()
+        cam.lookat[:] = [0.0, 0.0, 0.0045]
+        cam.distance = 0.026
+        cam.azimuth = 35
+        cam.elevation = -8
 
     x = fem.rest.copy()
+
+    def set_proxy():
+        for j in np.where(free)[0]:
+            adr = fem.dofadr[j]
+            d.qpos[adr : adr + 3] = x[j] - m.body_pos[fem.bodyid[j]]
+        mujoco.mj_forward(m, d)
+
+    if renderer is not None:
+        set_proxy()
+        renderer.update_scene(d, camera=cam)
+        from PIL import Image
+
+        from PIL import Image, ImageDraw
+
+        img0 = Image.fromarray(renderer.render())
+        dr0 = ImageDraw.Draw(img0)
+        dr0.text((14, 12), f"{a.tofu} tofu   compression 0%", fill=(255, 245, 220))
+        dr0.text((14, 30), "C33=1.000   S33=0.00 kPa", fill=(230, 230, 230))
+        img0.save(render_dir / "frame_000.png")
 
     def eval_state(xx, ztop):
         d.mocap_pos[mid] = [0, 0, ztop + 0.0005]
@@ -124,11 +166,54 @@ def main():
         log.event("state", inc=inc, ztop=ztop, C=cmean, S33=s33, it=it, ncon=int(d.ncon), rmax=rmax, finite=finite,
                   cf_sum=cf.sum(axis=0))
         print(f"inc {inc:02d} ztop={ztop:.6g} C33={cmean[2]:.4f} S33={s33:.4f} ncon={d.ncon} rmax={rmax:.3g} finite={finite}")
+        set_proxy()
+        log.event("render_state", inc=inc, flex_zmax=float(d.flexvert_xpos[:, 2].max()),
+                  mocap_z=float(d.mocap_pos[mid][2]))
+        if renderer is not None:
+            renderer.update_scene(d, camera=cam)
+            frame = renderer.render()
+            from PIL import Image, ImageDraw
+
+            img = Image.fromarray(frame)
+            draw = ImageDraw.Draw(img)
+            draw.text((14, 12), f"{a.tofu} tofu   compression {100.0*a.strain*inc/a.inc:.0f}%", fill=(255, 245, 220))
+            draw.text((14, 30), f"C33={cmean[2]:.3f}   S33={s33:.2f} kPa   ncon={d.ncon}", fill=(230, 230, 230))
+            img.save(render_dir / f"frame_{inc:03d}.png")
         if viewer is not None:
-            mujoco.mj_forward(m, d)
             viewer.sync()
         if not finite:
             break
+    print(f"DIAG flex z {d.flexvert_xpos[:,2].min():.6g}..{d.flexvert_xpos[:,2].max():.6g} ncon={d.ncon}")
+    pen = float(d.flexvert_xpos[:, 2].max() - (d.mocap_pos[mid][2] - 0.0005))
+    print(f"DIAG top penetration {pen:.3e} m")
+    log.event("penetration", value=pen)
+    if renderer is not None:
+        renderer.close()
+        from PIL import Image
+
+        frames = sorted(render_dir.glob("frame_*.png"))
+        if frames:
+            imgs = [Image.open(p).convert("RGB") for p in frames]
+            imgs[0].save(
+                render_dir / "compression.gif",
+                save_all=True,
+                append_images=imgs[1:],
+                duration=max(20, int(1000 / max(a.fps, 1))),
+                loop=0,
+            )
+            before = Image.open(render_dir / "frame_000.png").convert("RGB")
+            after = imgs[-1]
+            canvas = Image.new("RGB", (before.width * 2, before.height), (20, 20, 20))
+            canvas.paste(before, (0, 0))
+            canvas.paste(after, (before.width, 0))
+            canvas.save(render_dir / "before_after.png")
+        np.savez(
+            render_dir / "final_state.npz",
+            x=x,
+            C=np.asarray(fem.state.C_prev),
+            PK2=PK2,
+            ztop=ztop,
+        )
     log.close()
     if viewer is not None:
         viewer.close()
