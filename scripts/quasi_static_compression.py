@@ -12,6 +12,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from tofu_sim.sim.run_log import RunLogger  # noqa: E402
+
 
 def cf_on_flex(m, d, n):
     import mujoco
@@ -48,7 +50,10 @@ def main():
     p.add_argument("--tol", type=float, default=1e-2)
     p.add_argument("--ls", type=int, default=6)
     p.add_argument("--viewer", action="store_true")
+    p.add_argument("--log-dir", default="artifacts/logs/quasi_static")
     a = p.parse_args()
+    log = RunLogger(a.log_dir, f"{a.tofu}_p{a.press*1e3:.2f}mm")
+    log.event("config", **vars(a))
 
     from tofu_sim.sim.icann_fem import ICANNFem
 
@@ -73,7 +78,7 @@ def main():
         viewer.cam.azimuth = 45
         viewer.cam.elevation = -20
 
-    def residual_at(xx, z):
+    def residual_at(xx, z, inc=0, it=0, tag=""):
         d.mocap_pos[mid] = [0, 0, z]
         for j in np.where(free)[0]:
             adr = fem.dofadr[j]
@@ -82,11 +87,19 @@ def main():
         cc = cf_on_flex(m, d, len(xx))
         np.clip(cc, -a.cap, a.cap, out=cc)
         ff, _ = fem.forces_at(xx)
-        return ff + cc, cc
+        R = ff + cc
+        rmax = float(np.max(np.abs(R[free]))) if np.all(np.isfinite(R)) else float("nan")
+        log.event(
+            "residual", inc=inc, it=it, tag=tag, z=z, ncon=int(d.ncon),
+            rmax=rmax, cfmax=float(np.max(np.abs(cc))) if np.all(np.isfinite(cc)) else None,
+            fmax=float(np.max(np.abs(ff))) if np.all(np.isfinite(ff)) else None,
+            finite=bool(np.all(np.isfinite(R))),
+        )
+        return R, cc
 
     for inc in range(1, a.inc + 1):
         z = base - a.press * inc / a.inc
-        R, cf = residual_at(x, z)
+        R, cf = residual_at(x, z, inc, 0, "init")
         it = 0
         for it in range(a.iters):
             n0 = float(np.max(np.abs(R[free])))
@@ -95,10 +108,10 @@ def main():
             dx = a.relax * R[free] / a.k
             np.clip(dx, -a.dxmax, a.dxmax, out=dx)
             accepted = False
-            for _ in range(a.ls):
+            for ls in range(a.ls):
                 xt = x.copy()
                 xt[free] += dx
-                Rt, cft = residual_at(xt, z)
+                Rt, cft = residual_at(xt, z, inc, it, f"ls{ls}")
                 nt = float(np.max(np.abs(Rt[free])))
                 if nt < n0:
                     x = xt
@@ -108,6 +121,7 @@ def main():
                 dx *= 0.5
             if not accepted:
                 break
+        log.event("accepted", inc=inc, it=it, accepted=bool(accepted), rmax=float(np.max(np.abs(R[free]))))
         f, PK2 = fem.step_positions(x, a.dt_inc, cf)
         if viewer is not None:
             for j in np.where(free)[0]:
@@ -116,7 +130,15 @@ def main():
             mujoco.mj_forward(m, d)
             viewer.sync()
         cmean = np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0)
-        print(f"inc {inc:02d} lam_top={z:.6g} C={cmean} S33={np.mean(PK2[:, 2, 2]) * fem.norm:.4f} it={it}")
+        s33 = float(np.mean(PK2[:, 2, 2]) * fem.norm)
+        ok = bool(np.all(np.isfinite(x)) and np.all(np.isfinite(PK2)))
+        log.event("state", inc=inc, lam_top=z, C=cmean, S33=s33, it=it, finite=ok,
+                  xmax=float(np.max(np.abs(x))) if ok else None)
+        if not ok:
+            bad = np.where(~np.isfinite(x).all(axis=1))[0][:10]
+            log.event("nan", inc=inc, bad_vertices=bad.tolist(), C=cmean, S33=s33)
+        print(f"inc {inc:02d} lam_top={z:.6g} C={cmean} S33={s33:.4f} it={it} finite={ok}")
+    log.close()
     if viewer is not None:
         viewer.close()
 
