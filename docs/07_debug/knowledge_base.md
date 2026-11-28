@@ -1,0 +1,60 @@
+# 调试知识库
+
+> 规则：每次出现 NaN / 不收敛 / 接触丢失，先看 `events.jsonl`，再把可复现结论写进本文件。
+> 日志目录：`artifacts/logs/<case>/<tofu>_..._<timestamp>/events.jsonl`
+
+## 日志字段
+
+| 字段 | 含义 |
+|---|---|
+| `event=residual` | 一次残差计算：`inc,it,tag,ncon,rmax,cfmax,fmax,finite` |
+| `event=accepted` | 该增量线搜索是否接受、残差 |
+| `event=state` | `C` 对角、`S33`、`it`、`finite` |
+| `event=nan` | 非有限顶点列表 |
+| `event=config` | 本次运行参数 |
+
+检查命令：
+
+```bash
+python scripts/inspect_run_log.py --latest
+```
+
+## KB-001 MuJoCo 4.0.1 flex 3D `<elasticity>` 不生成 passive force
+
+- 现象：`flex_passive=0`，编译器警告 `flex is not rigid and has no equality constraints or passive forces`。
+- 证据：`young` 26 kPa → 260 kPa，压缩力几乎不变。
+- 影响：不能把 MuJoCo 原生 flex 当 iCANN/SVK 弹性体。
+- 结论：本构必须外挂（iCANN-FEM），MuJoCo flex 只做碰撞代理/视觉网格。
+
+## KB-002 试样整体平移，C 不变
+
+- 现象：压头下压，`C≈diag(1,1,1)`，试样整体移动。
+- 原因：底面未固定；flex 无内聚力时，压头把整块推走。
+- 修复：pinned 底面顶点；`ICANNFem.bind_model` 用 `data.flexvert_xpos` 作 rest；
+  `free = dofadr >= 0`，不要把 pinned 顶点写入 `qfrc_applied`。
+- 证据：`nv=1140`（60 个底面顶点 pinned）。
+
+## KB-003 接触力符号
+
+- 对 geom2=-1（flex）的接触，`mj_contactForce` 的 `fw` 直接作为 flex 受力时，
+  试样才表现为压缩；取反会膨胀。
+- 结论：当前代理下用 `fw`（不取反），并靠 `C33<1` 验证。
+
+## KB-004 显式耦合 10% 压缩 NaN
+
+- 现象：`press=1 mm`，显式/子步/阻尼/力控均 NaN；日志 `QPOS at DOF 0`。
+- 原因：接触力尖峰 → FEM 速度尖峰 → 代理穿透更大 → 正反馈。
+- 结论：子步/阻尼不是根本解；需要隐式/准静态。
+
+## KB-005 准静态 30% 残差停滞
+
+- 命令：`quasi_static_compression.py --press 0.003 --inc 40 --iters 8`
+- 日志：`inc=40, ncon=103, rmax≈0.32 N, cfmax≈0.32 N`
+- 状态：`C33≈0.9896`，只压 1%；线搜索无法降低残差。
+- 结论：固定点迭代在接触激活集变化时停滞；需要 Newton/一致切线。
+
+## KB-006 当前可靠范围
+
+- 10% 压缩：准静态接触耦合稳定（`C33≈0.908`）。
+- 30%（λ=0.7）：未通过，需要 Newton-Krylov + 接触激活集。
+- 渲染：当前 viewer 只是调试壳，验收前要补材质/颜色/应力云图。
