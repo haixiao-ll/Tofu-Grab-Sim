@@ -67,6 +67,16 @@ def main():
     jz = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "lift")
     al = m.jnt_qposadr[jl]; ar = m.jnt_qposadr[jr]; az = m.jnt_qposadr[jz]
 
+    def contact_info():
+        import mujoco as mj
+        cnt = 0; fsum = np.zeros(3)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            if c.geom1 == -1 or c.geom2 == -1:
+                f = np.zeros(6); mj.mj_contactForce(m, d, i, f); R = c.frame.reshape(3,3)
+                fsum += R.T @ f[:3]; cnt += 1
+        return cnt, fsum
+
     def eval_state(xx, close, lift):
         d.qpos[al] = close; d.qpos[ar] = -close; d.qpos[az] = lift
         for j in np.where(free)[0]:
@@ -103,7 +113,8 @@ def main():
     R, cf, it = solve(0.0, 0.0, 0, a.iters)
     fem.step_positions(x, a.dt_inc, cf)
     print("settle", "z", x[:, 2].min(), x[:, 2].max(), "it", it,
-          "C", np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0))
+          "C", np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0),
+          "flex contacts", contact_info(), "lift q", d.qpos[az])
     # 2) 闭合
     for i in range(1, a.inc + 1):
         R, cf, it = solve(a.target * i / a.inc, 0.0, i, a.iters)
@@ -111,7 +122,8 @@ def main():
         cm = np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0)
         log.event("close", inc=i, close=a.target*i/a.inc, zmin=float(x[:,2].min()),
                   zmax=float(x[:,2].max()), it=it, C=cm, ncon=int(d.ncon))
-        print("close", i, "C", cm, "z", x[:,2].min(), x[:,2].max(), "ncon", d.ncon, "it", it)
+        print("close", i, "C", cm, "z", x[:,2].min(), x[:,2].max(), "ncon", d.ncon, "it", it,
+              "flex contacts", contact_info(), "lift q", d.qpos[az], "car", d.qpos[al], d.qpos[ar])
     # 3) 提升
     for i in range(1, a.inc + 1):
         R, cf, it = solve(a.target, a.lift * i / a.inc, i, a.iters)
@@ -119,7 +131,8 @@ def main():
         cm = np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0)
         log.event("lift", inc=i, lift=a.lift*i/a.inc, zmin=float(x[:,2].min()),
                   zmax=float(x[:,2].max()), it=it, C=cm, ncon=int(d.ncon))
-        print("lift", i, "C", cm, "z", x[:,2].min(), x[:,2].max(), "ncon", d.ncon, "it", it)
+        print("lift", i, "C", cm, "z", x[:,2].min(), x[:,2].max(), "ncon", d.ncon, "it", it,
+              "flex contacts", contact_info(), "lift q", d.qpos[az], "car", d.qpos[al], d.qpos[ar])
         if not np.all(np.isfinite(x)):
             break
     log.close()
