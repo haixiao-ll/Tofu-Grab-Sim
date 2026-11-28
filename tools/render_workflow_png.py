@@ -227,9 +227,9 @@ def draw_footer(c: Canvas):
     c.rr(940, fy, 860, 200, 14, WHITE, "#E2E8F0", shadow=True)
     c.text(962, fy + 30, "工程质量基线（贯穿 P0–P5）", 13, "#4338CA", True)
     for i, q in enumerate(rw.ENGINEERING):
-        cy = fy + 55 + i * 25
+        cy = fy + 55 + i * 18
         c.d.ellipse([963, cy - 3, 969, cy + 3], fill="#A5B4FC")
-        c.text(978, fy + 59 + i * 25, q, 9.8, MUTED)
+        c.text(978, fy + 58 + i * 18, q, 9.4, MUTED)
     c.text(962, fy + 166, rw.CONFIRMED, 9.2, "#4338CA", True)
 
     c.text(40, H - 12, "v0.3 · 2026-11-28 · P1：iCANN-FEM 30% 接触压缩 + 三豆腐 PBR/应力渲染", 9, FAINT)

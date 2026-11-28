@@ -18,6 +18,7 @@
 - [iCANN 前向重实现（JAX 真值/NumPy 探索）](<docs/03_data/icann_reimplementation.md>)
 - [iCANN-FEM × MuJoCo 30% 压缩](<docs/02_design/icann_fem.md>)
 - [P1 渲染/接触验收要求](<docs/01_requirements/p1_render_acceptance.md>)
+- [工程质量基线（日志/知识库/交付完整度）](<docs/01_requirements/engineering_baseline.md>)
 - [调试知识库](<docs/07_debug/knowledge_base.md>)
 
 ## 目录

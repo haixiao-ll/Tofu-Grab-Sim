@@ -95,3 +95,12 @@
 - 决策：三种豆腐分别渲染，颜色 silken 浅奶油、firm 米黄、extrafirm 深米色；透明 16 块碰撞腔壁默认隐藏（`--show-chamber` 才显示）。
 - 理由：腔壁是碰撞几何，不应作为豆腐周围的透明多面柱体出现在画面里；保留碰撞、隐藏视觉。
 - 验收：viewer 中无透明柱体；三套渲染的 S33 色标和 C33 一致。
+
+
+## D013 P1 渲染验收口径 / P2 渲染补齐
+
+- 状态：已确认
+- P1：接受 PyVista PBR + S33 colorbar 作为渲染验收；约束压缩均匀场，S33 接近单色是物理结果。
+- P2：必须补齐 Blender 或 3DGS 外观层；应力云图必须做**接触/边缘应力场**，不能只给均匀场。
+- 工程质量基线：日志（JSONL）、知识库、交付完整度（脚本+配置+日志+渲染+验收单+复现命令）贯穿 P0–P5。
+- 参考：`docs/01_requirements/engineering_baseline.md`、`docs/01_requirements/p1_render_acceptance.md`。

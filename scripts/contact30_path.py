@@ -124,8 +124,6 @@ def main():
     if renderer is not None:
         set_proxy()
         renderer.update_scene(d, camera=cam)
-        from PIL import Image
-
         from PIL import Image, ImageDraw
 
         img0 = Image.fromarray(renderer.render())

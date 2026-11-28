@@ -67,14 +67,14 @@ LANES = [
         "code": "P2",
         "name": "豆腐夹取 ①",
         "color": "#1D4ED8",
-        "gate": "G2 · 安全力窗口 + 夹爪对比",
-        "out": ["grasp_dataset", "力窗口图"],
+        "gate": "G2 · 安全力窗口 + 夹爪对比 + P2 渲染",
+        "out": ["grasp_dataset", "P2 render"],
         "cards": [
             ("夹爪建模", ["Fin Ray 柔性指 + 硅胶垫 + 触觉", "Hand-E 对照；力闭环"]),
             ("抓取场景", ["圆柱/方块、桌面、重力", "初始位姿 ± 扰动"]),
             ("加载协议", ["位移 / 力斜坡 / 恒力", "夹持→提升→保持→释放"]),
             ("参数扫描", ["夹持力×速度×位置×摩擦", "每类 ≥ 3k episodes"]),
-            ("失效判据", ["滑移、跌落、塑性、破裂", "定义安全力窗口"]),
+            ("失效与渲染", ["滑移/跌落/塑性 + 安全力窗口", "接触/边缘应力 + Blender/3DGS"]),
         ],
     },
     {
@@ -141,7 +141,9 @@ ENGINEERING = [
     "可读：类型注解 + 中文物理注释 + 小模块",
     "可扩展：Material/Gripper/Controller/Surrogate 接口",
     "可移植：配置化、相对路径、CPU/GPU 回退、锁版本",
-    "可靠：固定种子、pytest/CI、黄金曲线回归、断点续跑",
+    "可靠：固定种子、pytest/CI、JSONL 日志 + 知识库",
+    "可复现：配置哈希、数据/模型版本、artifacts、一键复现",
+    "交付完整：脚本/配置/日志/渲染/验收单/README/ADR",
 ]
 
 CONFIRMED = (
@@ -398,8 +400,8 @@ def svg_document() -> str:
     )
     p.append(text(962, fy + 30, "工程质量基线（贯穿 P0–P5）", 13, "#4338CA", "700"))
     for i, q in enumerate(ENGINEERING):
-        p.append(f'<circle cx="966" cy="{fy + 55 + i * 25}" r="3" fill="#A5B4FC"/>')
-        p.append(text(978, fy + 59 + i * 25, q, 9.8, MUTED))
+        p.append(f'<circle cx="966" cy="{fy + 55 + i * 18}" r="3" fill="#A5B4FC"/>')
+        p.append(text(978, fy + 58 + i * 18, q, 9.4, MUTED))
     p.append(text(962, fy + 166, CONFIRMED, 9.2, "#4338CA", "600"))
 
     p.append(text(40, H - 12, "v0.3 · 2026-11-28 · P1：iCANN-FEM 30% 接触压缩 + 三豆腐 PBR/应力渲染", 9, FAINT))
