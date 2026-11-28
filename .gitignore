@@ -34,3 +34,5 @@ docs/reference/*.txt
 pytest-cache-files-*/
 
 docs/03_data/d2_sign_evidence.png
+
+MUJOCO_LOG.TXT

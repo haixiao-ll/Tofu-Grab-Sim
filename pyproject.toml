@@ -26,6 +26,8 @@ dependencies = [
 dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
 # 论文原始 JAX 参考实现（仅离线复现，不进入运行时依赖）
 reference = ["jax==0.4.31", "jaxlib==0.4.31"]
+# MuJoCo 圆柱 tet 网格生成
+scene = ["gmsh>=4.15"]
 
 [project.scripts]
 tofu-audit = "tofu_sim.cli.audit:main"
