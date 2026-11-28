@@ -35,10 +35,11 @@ def main():
     p.add_argument("--tofu", default="silken")
     p.add_argument("--strain", type=float, default=0.30)
     p.add_argument("--inc", type=int, default=30)
-    p.add_argument("--iters", type=int, default=20)
+    p.add_argument("--iters", type=int, default=50)
     p.add_argument("--relax", type=float, default=0.02)
     p.add_argument("--kfem", type=float, default=200.0)
-    p.add_argument("--dxmax", type=float, default=1e-5)
+    p.add_argument("--dxmax", type=float, default=5e-5)
+    p.add_argument("--tol", type=float, default=1e-4)
     p.add_argument("--dt-inc", type=float, default=0.01)
     p.add_argument("--log-dir", default="artifacts/logs/platen")
     p.add_argument("--viewer", action="store_true")
@@ -84,7 +85,7 @@ def main():
         it = 0
         for it in range(a.iters):
             n0 = float(np.max(np.abs(R[free])))
-            if n0 < 1e-2:
+            if n0 < a.tol:
                 break
             dx = a.relax * R[free] / a.kfem
             np.clip(dx, -a.dxmax, a.dxmax, out=dx)
