@@ -184,8 +184,11 @@ class ICANNFem:
         PK2 = np.asarray(PK2)
         self.state = FemState(C_prev=C, Uv=np.asarray(Uv))
         f = self.nodal_forces(F, PK2)
-        data.qfrc_applied[:] = 0.0
         free = self.free
+        # 数值阻尼：抑制显式积分的高频振荡（仅标定场景）
+        vel = np.asarray(data.qvel)[self.dofadr[free][:, None] + np.arange(3)[None, :]]
+        f[free] -= 0.001 * vel
+        data.qfrc_applied[:] = 0.0
         for k in range(3):
             data.qfrc_applied[self.dofadr[free] + k] += f[free, k]
         return PK2
