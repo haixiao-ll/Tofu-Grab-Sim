@@ -171,6 +171,26 @@ class ICANNFem:
         np.add.at(out, self.elem.reshape(-1), f.reshape(-1, 3))
         return out
 
+    def forces_at(self, x: np.ndarray):
+        """固定内部状态，仅计算给定 x 的 iCANN 节点力（准静态平衡用）。"""
+        x = np.asarray(x)
+        Ds = np.stack(
+            [x[self.elem[:, 1]] - x[self.elem[:, 0]],
+             x[self.elem[:, 2]] - x[self.elem[:, 0]],
+             x[self.elem[:, 3]] - x[self.elem[:, 0]]],
+            axis=2,
+        )
+        F = Ds @ self.Dm_inv
+        C = np.einsum("mji,mjk->mik", F, F)
+        PK2, _ = self.step_batch(
+            self.jnp.asarray(self.state.C_prev),
+            self.jnp.asarray(self.state.Uv),
+            self.jnp.asarray(C),
+            self.jnp.zeros((len(self.elem),)),
+        )
+        PK2 = np.asarray(PK2)
+        return self.nodal_forces(F, PK2), PK2
+
     def step_positions(self, x: np.ndarray, dt: float, contact_f: np.ndarray | None = None):
         """给定 FEM 顶点 x，算 iCANN 节点力并推进内部状态。"""
         x = np.asarray(x)
