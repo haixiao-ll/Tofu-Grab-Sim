@@ -141,3 +141,11 @@ python scripts/inspect_run_log.py --latest
 - 圆柱 r=10 mm：Fin Ray 成功窗口约 18–20 mm，刚性 ≥12 mm。
 - 方块 30×30×20 mm：Fin Ray 18–20 mm，22 mm 过深失败；刚性 10–22 mm 全成功。
 - 结论：Fin Ray 峰值力低、窗口窄；P2 豆腐软体尚未完成，不能把刚体结果当豆腐。
+
+
+## KB-016 P2 豆腐软体显式耦合不稳定
+
+- 场景：`p2_finray_tofu_coarse.xml`，258 顶点 / 800 tets。
+- `dt=2e-4` 时约 95 步 NaN；`dt=2e-5` 可短暂稳定，但 300 步仅 6 ms，太慢。
+- 原因与 P1 相同：MuJoCo 接触 + 外部 iCANN-FEM 显式积分，接触力尖峰/质量尺度导致发散。
+- 结论：P2 豆腐软体需要隐式/半隐式耦合，或用等效柔顺 proxy；刚体力窗口只能作为夹爪基线，不能写成豆腐结果。
