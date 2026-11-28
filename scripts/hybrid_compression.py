@@ -54,6 +54,10 @@ def main() -> int:
     p.add_argument("--steps", type=int, default=500)
     p.add_argument("--press", type=float, default=0.0003)
     p.add_argument("--viewer", action="store_true")
+    p.add_argument("--substeps", type=int, default=10)
+    p.add_argument("--damping", type=float, default=0.01)
+    p.add_argument("--vmax", type=float, default=0.2)
+    p.add_argument("--cf-cap", type=float, default=1.0)
     args = p.parse_args()
 
     import mujoco
@@ -96,12 +100,17 @@ def main() -> int:
         # 3) MuJoCo 接触（压头/腔体/底面）
         mujoco.mj_step(model, data)
         cf = contact_forces_on_flex(model, data, n_vert)
-        # 4) FEM 力 + 半隐式位置推进
-        f, PK2 = fem.step_positions(x, dt, cf)
-        f -= 0.001 * v
+        if args.cf_cap > 0:
+            np.clip(cf, -args.cf_cap, args.cf_cap, out=cf)
+        # 4) FEM 子步：一个 MuJoCo step 内推进 substeps 次
         free = fem.free
-        v[free] += dt * f[free] / mass
-        x[free] += dt * v[free]
+        dt_sub = dt / max(args.substeps, 1)
+        for _ in range(max(args.substeps, 1)):
+            f, PK2 = fem.step_positions(x, dt_sub, cf)
+            f -= args.damping * v
+            v[free] += dt_sub * f[free] / mass
+            np.clip(v[free], -args.vmax, args.vmax, out=v[free])
+            x[free] += dt_sub * v[free]
         # 5) 写回代理
         for j in np.where(fem.free)[0]:
             adr = fem.dofadr[j]
