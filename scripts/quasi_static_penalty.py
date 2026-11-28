@@ -107,7 +107,22 @@ def main():
         cmean = np.mean([np.diag(c) for c in np.asarray(fem.state.C_prev)], axis=0)
         s33 = float(np.mean(PK2[:, 2, 2]) * fem.norm)
         finite = bool(np.all(np.isfinite(PK2)) and np.all(np.isfinite(x)))
-        log.event("state", inc=inc, C=cmean, S33=s33, it=it, finite=finite)
+        C = np.asarray(fem.state.C_prev)
+        diag = {}
+        if finite:
+            eig = np.linalg.eigvalsh(C)
+            pk = np.linalg.norm(PK2, axis=(1, 2))
+            imax = int(np.argmax(pk))
+            imin = int(np.argmin(eig[:, 0]))
+            diag = {
+                "cmin": float(np.min(eig[:, 0])),
+                "cmax": float(np.max(eig[:, 2])),
+                "pkmax": float(pk[imax]),
+                "tet_pk": imax,
+                "tet_cmin": imin,
+                "tet_cmin_verts": fem.elem[imin].tolist(),
+            }
+        log.event("state", inc=inc, C=cmean, S33=s33, it=it, finite=finite, **diag)
         print(f"inc {inc:02d} C33={cmean[2]:.4f} S33={s33:.4f} it={it} finite={finite}")
         if not finite:
             break
