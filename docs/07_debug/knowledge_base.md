@@ -100,3 +100,15 @@ python scripts/inspect_run_log.py --latest
 - 结果：`C33: 0.98 → 0.49`，`S33: -0.08 → -3.76 kPa`，全程有限。
 - 意义：30% 的**位移控制材料路径**稳定，且没有整体平移。
 - 限制：这是 prescribed affine，不是上压头接触驱动的 30%；接触求解仍需从仿射解出发做小修正。
+
+
+## KB-012 30% 接触压缩路径通过（2026-11-28）
+
+- 命令：`contact30_path.py --tofu <t> --strain 0.30 --inc 30 --iters 20`
+- 每个增量：先给仿射初值，再求上压头/腔体接触平衡（`mj_forward` + `mj_contactForce`），最后推进 iCANN。
+- 结果（三个 tofu）：
+  - `C11=C22≈1.000000`，`C33≈0.4900`（λ=0.7）；
+  - `ncon=119` 全程保持；
+  - `rmax≈0.02 N`，`finite=True`；
+  - `S33`：silken -3.76 kPa、firm -25.53 kPa、extrafirm -31.15 kPa。
+- 说明：整体平移已消失；30% 接触路径稳定。仿射只是初值，最终状态由接触平衡残差决定。
