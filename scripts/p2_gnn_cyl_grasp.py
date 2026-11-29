@@ -38,7 +38,7 @@ def main():
     for step in range(2200):
         ph = step / 2200
         close = 0.016 * min(1.0, ph / 0.28)
-        lift = 0.012 * max(0.0, (ph - 0.50) / 0.50)
+        lift = 0.035 * max(0.0, (ph - 0.50) / 0.50)
         h, e = features(pts, x - pts, ei)
         with torch.no_grad():
             f = (model(h, ei, e) / 100.0).numpy()
@@ -66,7 +66,7 @@ def main():
             records.append((step, float(x[:, 2].min()), float(x[:, 2].max()), float(np.abs(x[:, 0] - pts[:, 0]).max())))
         if not np.all(np.isfinite(x)):
             print("NaN", step); break
-    np.savez(ROOT / "artifacts/p2/gnn/cyl_grasp.npz", rest=pts, x=x, frames=np.asarray(frames), tets=tets, records=np.asarray(records))
+    np.savez(ROOT / "artifacts/p2/gnn/cyl_grasp_high.npz", rest=pts, x=x, frames=np.asarray(frames), tets=tets, records=np.asarray(records))
     print("final", x[:, 2].min(), x[:, 2].max(), "success", x[:, 2].min() > 0.005)
 
 

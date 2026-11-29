@@ -46,7 +46,7 @@ def main():
     for step in range(2600):
         phase = step / 2600
         close = 0.014 * min(1.0, phase / 0.25)
-        lift = 0.012 * max(0.0, (phase - 0.45) / 0.55)
+        lift = 0.035 * max(0.0, (phase - 0.45) / 0.55)
         f = gnn_force()
         f = np.clip(f, -2.0, 2.0)
         a = f / mass + np.array([0.0, 0.0, -9.81])
@@ -84,7 +84,7 @@ def main():
                 print(step, "z", x[:, 2].min(), x[:, 2].max(), flush=True)
         if not np.all(np.isfinite(x)):
             print("NaN", step); break
-    np.savez(ROOT / "artifacts/p2/gnn/grasp.npz", rest=pts, x=x, frames=np.asarray(frames), records=np.asarray(records), tets=tets)
+    np.savez(ROOT / "artifacts/p2/gnn/grasp_high.npz", rest=pts, x=x, frames=np.asarray(frames), records=np.asarray(records), tets=tets)
     print("final", x[:, 2].min(), x[:, 2].max(), "success", x[:, 2].min() > 0.005)
 
 

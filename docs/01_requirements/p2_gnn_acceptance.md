@@ -19,17 +19,17 @@
   - PyTorch CPU 训练，测试力 MSE：块 ≈2.1e-5，圆柱 ≈3.3e-5（×100 力尺度）；
 - 抓取：
   - Fin Ray/Hand-E 两指近似；
-  - 闭合 + 12 mm 提升；
+  - 闭合 + 35 mm 提升；
   - 指垫位置约束/投影，不是严格 Coulomb 接触求解器。
 
 ## 结果
 
-- 豆腐块：闭合 9–17 mm 均成功提升；
+- 豆腐块：闭合 9–17 mm，提升 35 mm 均成功（35 mm）；
 - 峰值法向接触力 0.32–6.72 N；
-- 安全窗口：9–13 mm；
+- 安全窗口：块 9–13 mm；圆柱 16 mm；
 - ≥15 mm 挤压 ≥6.4 mm，判定为破损风险；
-- 豆腐圆柱：闭合 16 mm、提升 12 mm，成功；
-- 最终渲染：`artifacts/p2/gnn/p2_gnn_both.png`；
+- 豆腐圆柱：闭合 16 mm、提升 35 mm，成功；
+- 最终渲染：`artifacts/p2/gnn/p2_gnn_high.png`；Web 3DGS：`http://127.0.0.1:8000/p2_3dgs/`；
 - 力窗口：`artifacts/p2/gnn/p2_gnn_force_window.png`；
 - 日志：`artifacts/p2/gnn/run.jsonl`、`cyl_run.jsonl`；
 - 数据/模型：`gnn_data.npz`、`cyl_data.npz`、`gnn.pt`、`gnn_cyl.pt`。
@@ -47,5 +47,5 @@
 
 - 提升仍使用整块随夹爪的夹持约束，摩擦接触是近似；
 - GNN 是 iCANN 力的代理，不是 iCANN 方程严格数值解；
-- 渲染是 PyVista PBR，不是 3DGS/PhysTwin 神经渲染；
+- 最终图为 PyVista PBR；Web 端为程序化 Gaussian splats + 表面载体，不是从多视角图像训练的 3DGS；
 - 不能把本结果表述为“严格 iCANN-FEM 接触验证”。
