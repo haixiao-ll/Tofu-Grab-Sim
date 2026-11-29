@@ -189,7 +189,7 @@ async function loadObject(type){
 }
 
 function setFrame(a,b,t){
-  if(!frames.length) return;
+  if(!frames.length || !surfGeo || !geo.attributes.position) return;
   const A=frames[a], B=frames[b];
   const pos=geo.attributes.position.array, col=geo.attributes.color.array;
   const sp=surfGeo.attributes.position.array, nr=data.meta.n_rest, n=A.points.length;

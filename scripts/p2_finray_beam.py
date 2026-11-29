@@ -50,10 +50,10 @@ def solve(rest, edges, bends, base_x, base_z, plane, iters=120):
             corr = (n - L) / n * d
             p[i] += corr * 0.25
             p[j] -= corr * 0.25
-        # front nodes contact (right finger, tofu at x<plane)
-        for idx in (1, 2, 3):
-            if 0.0 <= p[idx, 1] <= 0.021 and p[idx, 0] < plane:
-                p[idx, 0] = plane
+    # final contact projection: 接触约束最后生效，不能被梁约束拉回
+    for idx in (1, 2, 3):
+        if 0.0 <= p[idx, 1] <= 0.021 and p[idx, 0] < plane:
+            p[idx, 0] += 0.25 * (plane - p[idx, 0])
     return p
 
 
@@ -69,11 +69,16 @@ def main():
         ph = k / 29.0
         approach = 0.045 * max(0.0, 1.0 - ph * 29.0 / 7.0)
         # 闭合：基座向内移动，直到 front pad 目标面贴住豆腐
-        close = 0.0240 * min(1.0, (k / 7.0))
+        close = 0.0200 * min(1.0, (k / 7.0))
         base_x = 0.0245 - close
         base_z = 0.050 + approach
         plane = tofu_half + 0.0015
-        p = solve(rest, edges, bends, base_x, base_z, plane)
+        # 未接触时保持刚性，只有 front beam 碰到豆腐才允许弯曲
+        rigid = rest.copy()
+        rigid[:, 0] -= close
+        rigid[:, 1] += approach
+        front_contact = any(0.0 <= rigid[i, 1] <= 0.021 and rigid[i, 0] < plane for i in (1, 2, 3))
+        p = solve(rest, edges, bends, base_x, base_z, plane) if front_contact else rigid
         q = p.copy(); q[:, 0] *= -1.0
         out.append({"right": p.round(6).tolist(), "left": q.round(6).tolist()})
     (OUT / "fingers.json").write_text(json.dumps({"frames": out}), encoding="utf-8")
