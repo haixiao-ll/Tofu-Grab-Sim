@@ -56,7 +56,7 @@ scene.background = new THREE.Color(0x1b2228);
 const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.0005, 1);
 camera.up.set(0,0,1);
 const target = new THREE.Vector3(0,0,0.035);
-let yaw=-0.75, pitch=0.42, radius=0.23;
+let yaw=-0.75, pitch=0.42, radius=0.28;
 function updateCam(){
   camera.position.set(
     target.x + radius*Math.sin(yaw)*Math.cos(pitch),
@@ -96,26 +96,26 @@ function buildFingers(){
   for(const side of [-1,1]){
     if(mode === "finray"){
       // 论文几何：指长 ~45 mm，根宽 25.5 mm，尖宽 12.8 mm，厚 2 mm，梁角 ~79.5°
-      const outer0=[-side*0.0245,0,0.002], outer1=[-side*0.0195,0,0.050];
-      const inner0=[-side*0.0145,0,0.002], inner1=[-side*0.0170,0,0.050];
-      fingers.add(beam(outer0,outer1,0.002,0.020,matBody));
-      fingers.add(beam(inner0,inner1,0.002,0.020,matBody));
+      const outer0=[side*0.0495,0,0.002], outer1=[side*0.0373,0,0.050];
+      const inner0=[side*0.0245,0,0.002], inner1=[side*0.0245,0,0.050];
+      const b1=beam(outer0,outer1,0.002,0.020,matBody); b1.userData={side,baseX:b1.position.x}; fingers.add(b1);
+      const b2=beam(inner0,inner1,0.002,0.020,matBody); b2.userData={side,baseX:b2.position.x}; fingers.add(b2);
       for(const t of [0.24,0.50,0.76]){
         const a=[outer0[0]*(1-t)+outer1[0]*t,0,outer0[2]*(1-t)+outer1[2]*t];
         const b=[inner0[0]*(1-t)+inner1[0]*t,0,inner0[2]*(1-t)+inner1[2]*t];
-        fingers.add(beam(a,b,0.0015,0.020,matRib));
+        const cb=beam(a,b,0.0015,0.020,matRib); cb.userData={side,baseX:cb.position.x}; fingers.add(cb);
       }
       // base mount
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.022,0.006), matRib);
-      base.position.set(-side*0.021,0,0.004); fingers.add(base);
+      base.position.set(side*0.036,0,0.004); base.userData={side,baseX:base.position.x}; fingers.add(base);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.0014,0.016,0.020), matPad);
-      pad.position.set(side*padX,0,0.012); fingers.add(pad);
+      pad.position.set(side*0.024,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     } else {
       // Hand-E 等效：刚性平行夹爪 + 软垫
       const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.006,0.020,0.045), matJaw);
-      jaw.position.set(side*0.018,0,0.024); fingers.add(jaw);
+      jaw.position.set(side*0.0245,0,0.024); jaw.userData={side,baseX:jaw.position.x}; fingers.add(jaw);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.002,0.017,0.040), matPad);
-      pad.position.set(side*0.0148,0,0.022); fingers.add(pad);
+      pad.position.set(side*0.024,0,0.022); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     }
   }
 }
@@ -133,7 +133,7 @@ const frag = `
 varying vec3 vColor;
 void main(){
   vec2 p=gl_PointCoord*2.0-1.0; float r2=dot(p,p); if(r2>1.0) discard;
-  gl_FragColor=vec4(vColor, exp(-4.5*r2)*0.92);
+  gl_FragColor=vec4(vColor, exp(-4.5*r2)*0.35);
 }`;
 const splatMat = new THREE.ShaderMaterial({uniforms:{uHeight:{value:innerHeight}},
   vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false,blending:THREE.NormalBlending});
@@ -159,14 +159,16 @@ async function loadObject(type){
   surfGeo = new THREE.BufferGeometry();
   surfGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nr*3),3).setUsage(THREE.DynamicDrawUsage));
   surfGeo.setIndex(data.meta.faces.flat()); surfGeo.computeVertexNormals();
-  surfMesh = new THREE.Mesh(surfGeo, surfMat); scene.add(surfMesh);
+  surfMesh = new THREE.Mesh(surfGeo, surfMat); surfMesh.visible=true; scene.add(surfMesh);
   geo.dispose(); geo = new THREE.BufferGeometry();
   const n = frames[0].points.length;
   geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
-  geo.setAttribute("scl", new THREE.BufferAttribute(new Float32Array(n).fill(0.0018),1));
+  geo.setAttribute("scl", new THREE.BufferAttribute(new Float32Array(n).fill(0.0012),1));
   points.geometry = geo;
-  fi=0; slider.value=0; setFrame(0,0,0);
+  fi=frames.length-1; playing=false;
+  document.getElementById("btnPlay").textContent="播放";
+  slider.value=fi; setFrame(fi,fi,0);
 }
 
 function setFrame(a,b,t){
@@ -185,6 +187,12 @@ function setFrame(a,b,t){
   geo.attributes.position.needsUpdate=true; geo.attributes.color.needsUpdate=true;
   const z=A.points[0][2]*(1-t)+B.points[0][2]*t;
   fingers.position.z = Math.max(0,z);
+  const close = 0.010 * Math.min(1, (a+t) / 7.0);
+  for(const ch of fingers.children){
+    if(ch.userData && ch.userData.baseX !== undefined){
+      ch.position.x = ch.userData.baseX - ch.userData.side * close;
+    }
+  }
   frameTxt.textContent=a; slider.value=a+t;
 }
 

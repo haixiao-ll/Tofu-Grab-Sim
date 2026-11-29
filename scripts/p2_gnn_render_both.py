@@ -24,12 +24,12 @@ def finger(side, pad_x, lift=0.0):
         (-0.0245, 0.052), (-0.0225, 0.034), (-0.0205, 0.014), (-0.0175, 0.002),
         (-0.0145, 0.002), (-0.0155, 0.022), (-0.0175, 0.040), (-0.0195, 0.052),
     ])
-    prof[:, 0] *= side
+    prof[:, 0] *= -side
     pts = np.column_stack([prof[:, 0], np.full(len(prof), -0.010), prof[:, 1] + lift])
     poly = pv.PolyData(pts)
     poly.faces = np.hstack([[len(pts)], np.arange(len(pts))]).astype(np.int64)
     body = poly.extrude((0.0, 0.020, 0.0), capping=True)
-    ribs = [pv.Cube(center=(-0.0205 * side, 0.0, zc + lift), x_length=0.0015, y_length=0.021, z_length=0.0022)
+    ribs = [pv.Cube(center=(0.0205 * side, 0.0, zc + lift), x_length=0.0015, y_length=0.021, z_length=0.0022)
             for zc in (0.012, 0.028, 0.044)]
     pad = pv.Cube(center=(pad_x, 0.0, 0.012 + lift), x_length=0.0014, y_length=0.017, z_length=0.020)
     return body, ribs, pad

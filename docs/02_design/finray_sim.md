@@ -1,0 +1,91 @@
+# Fin Ray / Hand-E 仿真参考与建模笔记
+
+> 目的：记录联网调研结果，避免再把 Fin Ray 当成两块刚性板。
+
+## 1. 论文参数（Yao et al., MMT 2024）
+
+| 参数 | 值 |
+|---|---|
+| 材料 | TPU95A, E≈26 MPa |
+| 纵向梁分段 | 35 mm |
+| 横梁长度 | 25.5 / 12.8 mm |
+| 纵向梁厚 T1 | 2 mm |
+| 横梁厚 T2 | 1.5 mm |
+| 出平面厚度 W | 20 mm |
+| 指尖顶角 | 17.8° |
+| 横梁角 | 79.5° |
+| 实验对象 | Ø20/Ø30 圆柱、25 mm 立方体 |
+
+论文方法：CBCM 闭式静力学 + 几何接触约束 + 最小应变能，反算接触力；
+不是刚性板模型。
+
+## 2. 现有项目
+
+- [FinRayGripper_GazeboClassic](https://github.com/Ronaldo-Urquiza/FinRayGripper_GazeboClassic)
+  - ROS2/Gazebo Classic；刚性连杆 + 关节的 Fin Ray 近似。
+  - 可参考：指骨分段、关节轴、碰撞体组织。
+- [finray-gripper-fea](https://github.com/9697psh/finray-gripper-fea)
+  - Ansys MAPDL/PyMAPDL；Fin Ray 指 FEA、抓取重量上限。
+  - 可参考：TPU 超弹性、梁厚/角度对刚度影响。
+- [Touch-Sensing-Fin-Ray-Gripper](https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper)
+  - 3D 打印 Fin Ray + 磁/三轴触觉；硬件结构参考。
+- [vekkax/Fin-ray-Soft-Gripper](https://github.com/vekkax/Fin-ray-Soft-Gripper)
+  - 多机器人 Fin Ray 夹爪；结构/控制参考。
+- [Robotiq Hand-E 产品页](https://blog.robotiq.com/hubfs/Hand-E_Adaptive_Gripper_ProductSheet_EN_2024-11_WEB.pdf)
+  - 行程约 50 mm，力 20–185 N；对照时不应把它做成刚性平板。
+
+## 3. 正确建模路线
+
+### 3.1 手指
+
+不要只画两块板。至少：
+
+```text
+front beam: 3 段
+back beam: 3 段
+cross beams: 2–3 根
+soft pad: 1 层
+```
+
+每段梁用 **PRB/CBCM 或 XPBD 梁**，节点有弯曲刚度；
+接触力会让梁弯曲，指垫包络豆腐。
+
+### 3.2 豆腐
+
+iCANN-GNN 作为内力/材料约束；接触用 **XPBD 法向 + 摩擦锥**：
+
+```text
+C_n = n·(x - pad)
+C_t = tangential relative displacement
+Δλ = (-C - αλ)/(w+α)/dt²
+λ_t ≤ μ λ_n
+```
+
+不再使用 `x += lift` 的整块位置约束。
+
+### 3.3 双向耦合
+
+手指和豆腐在同一 XPBD 子步中求解：
+
+1. 预测豆腐和指骨位置；
+2. 检测指垫-豆腐接触；
+3. 同时求解法向/切向约束；
+4. 更新豆腐和指骨；
+5. 从 λ 读接触力、滑移、破损指标。
+
+## 4. 3DGS 数据问题
+
+- iCANN 论文/数据主要是豆腐压缩/本构，不含多视角 RGB、相机位姿、夹爪视频；
+- 因此不能从论文数据直接训练真正 3DGS；
+- 当前 Web 的 Gaussian 点是**程序化 splats**，不是训练式 3DGS；
+- 要真 3DGS，需要另采多视角数据或使用 PhysTwin/SoMA 的数据管线。
+
+## 5. 当前实现的明确缺陷
+
+- 指骨仍是刚性梁框架，没有梁弯曲；
+- 接触/提升仍是位置投影；
+- 3DGS 是程序化点，不是训练式；
+- 圆柱只有 firm；
+- Hand-E 只是几何对照。
+
+下一步先做 XPBD 指骨+豆腐双向接触，再谈 3DGS。
