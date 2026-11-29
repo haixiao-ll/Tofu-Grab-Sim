@@ -256,3 +256,14 @@ python scripts/inspect_run_log.py --latest
 - Fin Ray 参数已用于 Web 指骨：L≈45、根宽25.5、尖宽12.8、T1=2、T2=1.5、W=20、79.5°/17.8°。
 - 三种豆腐 GNN 已训练（silken/firm/extrafirm）；Web 可切换。
 - 当前 Web 是表面网格 + 程序化 Gaussian 点，存在面片感和点噪声；不是训练式 3DGS。
+
+
+## KB-030 XPBD 接触原型与 Fin Ray 调研
+
+- `p2_gnn_xpbd.py`：用位置级法向/摩擦投影替换整块 lift；结果仍局部拉长（zmin=0，zmax≈0.32），说明摩擦投影需要冲量形式/子步迭代，不能单步硬投影。
+- Fin Ray 参数见 `docs/02_design/gripper_finray.md`；参考项目：
+  - https://github.com/Ronaldo-Urquiza/FinRayGripper_GazeboClassic
+  - https://github.com/9697psh/finray-gripper-fea
+  - https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper
+  - https://github.com/vekkax/Fin-ray-Soft-Gripper
+- 结论：指骨必须用梁/铰链 + 软垫，不能刚性板；豆腐接触与指骨弯曲需同一 XPBD 子步。
