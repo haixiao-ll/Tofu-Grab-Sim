@@ -96,7 +96,9 @@ def main():
             def res(xf, lam):
                 xx = xf.reshape(N, 3)
                 f = f_int(xf) + jnp.tile(mass * g, N)
-                f = f.at[2::3].add(-a.kn * jnp.minimum(xx[:, 2], 0.0))
+                # 平滑桌面支撑：z=0 处仍有刚度，避免刚体模态奇异
+                ss = 1e-5
+                f = f.at[2::3].add(-a.kn * ss * jnp.log1p(jnp.exp(-xx[:, 2] / ss)))
                 return f + Cj.T @ lam, Cj @ xf - rhsj
 
             Rf = jax.jit(lambda xf, lam: res(xf, lam)[0])
@@ -106,6 +108,7 @@ def main():
                 R, G = res(jnp.asarray(x), jnp.asarray(lam))
                 R = np.asarray(R); G = np.asarray(G)
                 J = np.asarray(Jf(jnp.asarray(x), jnp.asarray(lam)))
+                J = J + 1e-4 * np.eye(3 * N)
                 if C.shape[0]:
                     K = np.block([[J, C.T], [C, np.zeros((C.shape[0], C.shape[0]))]])
                     b = -np.concatenate([R, G])
@@ -116,17 +119,8 @@ def main():
                 except np.linalg.LinAlgError:
                     d = np.linalg.lstsq(K, b, rcond=None)[0]
                 dx = d[:3 * N]; dl = d[3 * N:] if C.shape[0] else np.zeros(0)
-                alpha = 1.0
-                for _ in range(8):
-                    xt = x + alpha * dx; lt = lam + alpha * dl
-                    Rt, Gt = res(jnp.asarray(xt), jnp.asarray(lt))
-                    gmax = np.max(np.abs(np.asarray(Gt))) if C.shape[0] else 0.0
-                    g0 = np.max(np.abs(G)) if C.shape[0] else 0.0
-                    if np.max(np.abs(np.asarray(Rt))) + gmax < np.max(np.abs(R)) + g0:
-                        x, lam = xt, lt; break
-                    alpha *= 0.5
-                else:
-                    break
+                x = x + 0.1 * dx
+                lam = lam + 0.1 * dl
             xx = x.reshape(N, 3)
             print(phase, k, "C", C.shape[0], "it", it, "z", xx[:, 2].min(), xx[:, 2].max(), "lam", np.max(np.abs(lam)) if len(lam) else 0)
             fem.step_positions(xx, a.dt, np.zeros((N, 3)))
