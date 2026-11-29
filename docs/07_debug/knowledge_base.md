@@ -274,3 +274,10 @@ python scripts/inspect_run_log.py --latest
 - 基座/指尖上下翻转已修（基座 z=0.05，指尖 z=0.002）。
 - 指垫从 z=0.026 下移到 0.012，闭合量 14 mm；GNN 豆腐最终半宽≈11.4 mm，指垫内面约 10.5 mm，几何上接触。
 - 仍只是几何贴合，不是梁弯曲/XPBD 接触；front/back 梁仍需弯曲约束。
+
+
+## KB-032 Fin Ray 指尖封口
+
+- 之前 viewer 只画 front/back 梁 + 斜横梁，指尖是开口 U 形，确实没有指尖。
+- 已补 tip cap（outer1→inner1）和 root cap（outer0→inner0），指骨成为闭合框架。
+- 仍缺：梁弯曲、指尖软垫包络、XPBD 接触。

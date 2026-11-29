@@ -101,6 +101,11 @@ function buildFingers(){
       const inner0=[side*0.0245,0,0.050], inner1=[side*0.0245,0,0.002];
       const b1=beam(outer0,outer1,0.002,0.020,matBody); b1.userData={side,baseX:b1.position.x}; fingers.add(b1);
       const b2=beam(inner0,inner1,0.002,0.020,matBody); b2.userData={side,baseX:b2.position.x}; fingers.add(b2);
+      // 指尖封口 + 基座封口：Fin Ray 指是闭合框架，不是开口 U 形
+      const tip=beam(outer1,inner1,0.002,0.020,matBody);
+      tip.userData={side,baseX:tip.position.x}; fingers.add(tip);
+      const rootcap=beam(outer0,inner0,0.002,0.020,matBody);
+      rootcap.userData={side,baseX:rootcap.position.x}; fingers.add(rootcap);
       for(const t of [0.24,0.50,0.76]){
         const a=[outer0[0]*(1-t)+outer1[0]*t,0,outer0[2]*(1-t)+outer1[2]*t];
         const b=[inner0[0]*(1-t)+inner1[0]*t,0,inner0[2]*(1-t)+inner1[2]*t];
