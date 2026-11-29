@@ -97,8 +97,9 @@ function buildFingers(){
     if(mode === "finray"){
       // 论文几何：指长 ~45 mm，根宽 25.5 mm，尖宽 12.8 mm，厚 2 mm，梁角 ~79.5°
       // 基座在上、指尖朝下；front(inner) 靠豆腐，back(outer) 在外侧
-      const outer0=[side*0.0495,0,0.050], outer1=[side*0.0373,0,0.002];
-      const inner0=[side*0.0245,0,0.050], inner1=[side*0.0245,0,0.002];
+      // 侧视近似三角形：根部宽 25 mm，向指尖收敛到 2 mm
+      const outer0=[side*0.0495,0,0.050], outer1=[side*0.0285,0,0.002];
+      const inner0=[side*0.0245,0,0.050], inner1=[side*0.0265,0,0.002];
       const b1=beam(outer0,outer1,0.002,0.020,matBody); b1.userData={side,baseX:b1.position.x}; fingers.add(b1);
       const b2=beam(inner0,inner1,0.002,0.020,matBody); b2.userData={side,baseX:b2.position.x}; fingers.add(b2);
       // 指尖封口 + 基座封口：Fin Ray 指是闭合框架，不是开口 U 形
@@ -115,13 +116,13 @@ function buildFingers(){
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.022,0.006), matRib);
       base.position.set(side*0.036,0,0.050); base.userData={side,baseX:base.position.x}; fingers.add(base);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.0014,0.016,0.020), matPad);
-      pad.position.set(side*0.024,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      pad.position.set(side*0.026,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     } else {
       // Hand-E 等效：刚性平行夹爪 + 软垫
       const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.006,0.020,0.045), matJaw);
       jaw.position.set(side*0.0245,0,0.026); jaw.userData={side,baseX:jaw.position.x}; fingers.add(jaw);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.002,0.017,0.040), matPad);
-      pad.position.set(side*0.024,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      pad.position.set(side*0.026,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     }
   }
 }
@@ -172,7 +173,7 @@ async function loadObject(type){
   geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("scl", new THREE.BufferAttribute(new Float32Array(n).fill(0.0012),1));
   points.geometry = geo;
-  fi=frames.length-1; playing=false;
+  fi=9; playing=false;
   document.getElementById("btnPlay").textContent="播放";
   slider.value=fi; setFrame(fi,fi,0);
 }
