@@ -118,3 +118,12 @@ C_t = tangential relative displacement
 - 指骨刚体，不会包络。
 
 已修上下和左右；梁弯曲和斜横梁仍待做。
+
+
+## 7. 当前已落地的 2D 梁模型
+
+- `scripts/p2_finray_beam.py`：8 节点（front/back 各 4）、6 段纵梁、3 根横梁 + tip/root cap；
+- 距离/弯曲约束 + 豆腐侧平面接触；
+- 输出 `web/p2_3dgs/fingers.json`；
+- Web 查看器已改为读取这些节点并实时重建梁框架；
+- 仍不是完整 CBCM：没有求解梁端力/弯矩，也没有和豆腐 XPBD 双向耦合；接触仍是几何投影。
