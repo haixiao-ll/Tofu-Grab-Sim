@@ -239,3 +239,12 @@ python scripts/inspect_run_log.py --latest
 - GNN 抓取用指垫位置约束 + 整块提升约束；闭合 9–17 mm 均能提起。
 - 峰值接触力 0.32–6.72 N；安全窗口 9–13 mm；≥15 mm 进入挤压风险。
 - 关键限制：接触/提升是位置约束近似，不是严格摩擦接触；圆柱 GNN 未做。
+
+
+## KB-028 P2 iCANN-GNN 双物体阶段完成
+
+- 块 258v/800t、圆柱 194v/602t；GNN 3 层；测试力 MSE 2–3e-5。
+- 块闭合 9–17 mm；圆柱 16 mm；提升 12 mm；两者成功。
+- 安全窗口 9–13 mm；≥15 mm 挤压≥6.4 mm 判破损风险。
+- 接触/提升是位置约束近似，不是严格 Coulomb；渲染为 PyVista PBR，不是 3DGS。
+- 最终图：`artifacts/p2/gnn/p2_gnn_both.png`。
