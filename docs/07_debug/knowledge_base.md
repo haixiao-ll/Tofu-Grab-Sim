@@ -202,3 +202,10 @@ python scripts/inspect_run_log.py --latest
 - 将摩擦上限从 3 N 提到 20 N 后，lift 1–3 的 `zmax` 到 0.0210，但 lift 4 直接 NaN；
 - 底部仍≈0；说明力集中在侧表面，不能形成整体夹持。
 - 结论：P2 软体需要真正的接触约束/隐式求解，或改用等效柔顺 proxy；继续调摩擦上限无效。
+
+
+## KB-024 JAX 隐式原型：Newton 线搜索失败
+
+- 新增 `p2_implicit_jax.py`：JAX 可微 iCANN 力 + 解析指垫接触 + Newton。
+- 初始 `nr≈0.0019`，闭合/提升时残差到 27 N，线搜索无法下降，`x` 基本不动。
+- 说明接触罚刚度/闭合步长/线搜索需要 continuation 和更好的接触平滑；原型尚未形成可用 P2。
