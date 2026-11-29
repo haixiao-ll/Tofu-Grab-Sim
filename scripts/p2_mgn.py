@@ -116,9 +116,9 @@ def main():
             hn = np.concatenate([x - rest, rest * 50, v * 100, ext[k] * 20, fic[k] * 20], axis=1)
             d = x[edges[:,1]] - x[edges[:,0]]; dr = rest[edges[:,1]] - rest[edges[:,0]]
             he = np.concatenate([d * 100, dr * 100, (np.linalg.norm(d,axis=1)/np.linalg.norm(dr,axis=1))[:,None]], axis=1)
-            a = model(torch.tensor(hn), torch.tensor(he), ei).numpy()
-            v = (v + a * dt) * 0.98; x = x + v * dt
-            x[:,2] = np.maximum(x[:,2], 0.0)
+            a = np.clip(model(torch.tensor(hn), torch.tensor(he), ei).numpy(), -50, 50)
+            v = np.clip((v + a * dt) * 0.85, -0.5, 0.5); x = x + v * dt
+            x[:,2] = np.clip(x[:,2], 0.0, 0.2)
             out.append(x.copy())
     out = np.asarray(out)
     np.savez(ROOT / "artifacts/p2/phys/mgn_rollout.npz", rest=rest, frames=out, tets=tets)
