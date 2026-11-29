@@ -6,6 +6,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import argparse
 import numpy as np
 import torch
 import torch.nn as nn
@@ -84,19 +85,27 @@ def features(pts, u, edge_index, tets):
 
 
 def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--tofu", default="firm", choices=["silken","firm","extrafirm"]); a = ap.parse_args()
     fem, pts, tets = build_fem()
+    fem = ICANNFem(a.tofu); fem.elem = tets; fem.rest = pts
+    X = pts[tets]; Dm = np.stack([X[:,1]-X[:,0],X[:,2]-X[:,0],X[:,3]-X[:,0]],axis=2)
+    fem.Dm_inv = np.linalg.inv(Dm); fem.V0 = np.abs(np.linalg.det(Dm))/6.0
+    fem.free = np.ones(len(pts),dtype=bool); fem.bodyid=np.arange(len(pts)); fem.dofadr=np.arange(3*len(pts)).reshape(len(pts),3)
+    fem.state = FemState(np.repeat(np.eye(3)[None],len(tets),axis=0),np.repeat(np.eye(3)[None],len(tets),axis=0))
     edge_index, edges = build_edges(tets)
     ei = torch.tensor(edge_index, dtype=torch.long)
-    data_path = ROOT / "artifacts/p2/gnn_data.npz"
+    data_path = ROOT / f"artifacts/p2/gnn/gnn_data_{a.tofu}.npz"
     if data_path.exists():
         z = np.load(data_path); us, fs = z["u"], z["f"]
     else:
         us, fs = make_data(fem, pts)
         np.savez(data_path, u=us, f=fs)
-    print("data", us.shape, fs.shape, flush=True)
+    mask = np.isfinite(fs).all(axis=(1, 2))
+    us = us[mask]; fs = fs[mask]
+    print("data", us.shape, fs.shape, "valid", int(mask.sum()), flush=True)
     ntr = int(0.85 * len(us)); train = range(ntr); test = range(ntr, len(us))
     model = GNNForce()
-    opt = torch.optim.Adam(model.parameters(), lr=2e-3)
+    opt = torch.optim.Adam(model.parameters(), lr=5e-4)
     lossf = nn.MSELoss()
     for ep in range(250):
         model.train(); opt.zero_grad(); loss = 0.0
@@ -111,7 +120,7 @@ def main():
                 h, e = features(pts, us[list(test)[0]], ei, tets)
                 pred = model(h, ei, e); y = torch.tensor(fs[list(test)[0]], dtype=torch.float32) * 100.0
                 print(ep, float(loss), "test", float(lossf(pred, y)), flush=True)
-    torch.save({"state": model.state_dict(), "pts": pts, "tets": tets}, ROOT / "artifacts/p2/gnn.pt")
+    torch.save({"state": model.state_dict(), "pts": pts, "tets": tets}, ROOT / f"artifacts/p2/gnn/gnn_{a.tofu}.pt")
 
 
 if __name__ == "__main__":

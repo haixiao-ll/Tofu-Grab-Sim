@@ -10,19 +10,26 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "web/p2_3dgs"
 
 
-def boundary_faces(tets):
+def boundary_faces(tets, pts):
     d = {}
     for t in tets:
-        for a, b, c in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
-            k = tuple(sorted((int(t[a]), int(t[b]), int(t[c]))))
-            d[k] = d.get(k, 0) + 1
-    return np.asarray([k for k, v in d.items() if v == 1], dtype=np.int64)
+        c = t.mean(axis=0)
+        for a, b, cc in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
+            i, j, k = int(t[a]), int(t[b]), int(t[cc])
+            p0, p1, p2 = pts[i], pts[j], pts[k]
+            n = np.cross(p1 - p0, p2 - p0)
+            if np.dot(n, (p0 + p1 + p2) / 3 - c) < 0:
+                j, k = k, j
+            key = tuple(sorted((i, j, k)))
+            d.setdefault(key, (i, j, k))
+    return np.asarray(list(d.values()), dtype=np.int64)
 
 
-def export(npz, lift, name):
+def export(npz, lift, name, tofu="firm"):
+    base = {"silken": (0.98, 0.94, 0.82), "firm": (0.94, 0.85, 0.68), "extrafirm": (0.88, 0.76, 0.55)}[tofu]
     z = np.load(npz)
     frames = z["frames"]; rest = z["rest"]; tets = z["tets"]
-    tri = boundary_faces(tets)
+    tri = boundary_faces(tets, rest)
     cent = rest[tri].mean(1)
     base_pts = np.vstack([rest, cent])
     base_n = len(rest)
@@ -35,13 +42,13 @@ def export(npz, lift, name):
         sq = np.abs(u[:, 0]) / 0.005
         # cream tofu -> orange contact
         col = np.zeros((len(pts), 3))
-        col[:, 0] = 0.94 - 0.10 * sq
-        col[:, 1] = 0.85 - 0.35 * sq
-        col[:, 2] = 0.68 - 0.45 * sq
+        col[:, 0] = base[0] - 0.12 * sq
+        col[:, 1] = base[1] - 0.35 * sq
+        col[:, 2] = base[2] - 0.45 * sq
         col = np.clip(col, 0.08, 1.0)
         out.append({"points": pts.astype(np.float32).round(6).tolist(),
                     "colors": col.astype(np.float32).round(4).tolist()})
-    data = {"meta": {"name": name, "lift_mm": lift * 1000, "n": len(base_pts), "n_rest": len(rest),
+    data = {"meta": {"name": name, "tofu": tofu, "label": tofu, "lift_mm": lift * 1000, "n": len(base_pts), "n_rest": len(rest),
                      "faces": tri.astype(int).tolist(),
                      "note": "procedural Gaussian splats from iCANN-GNN surface"},
             "frames": out}
@@ -52,5 +59,6 @@ def export(npz, lift, name):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    export(ROOT / "artifacts/p2/gnn/grasp_high.npz", 0.035, "block")
-    export(ROOT / "artifacts/p2/gnn/cyl_grasp_high.npz", 0.035, "cylinder")
+    for tofu in ("silken", "firm", "extrafirm"):
+        export(ROOT / f"artifacts/p2/gnn/grasp_high_{tofu}.npz", 0.035, f"block_{tofu}", tofu)
+    export(ROOT / "artifacts/p2/gnn/cyl_grasp_high.npz", 0.035, "cylinder_firm", "firm")

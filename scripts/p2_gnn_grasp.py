@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -25,7 +26,9 @@ def features(pts, u, ei):
 
 
 def main():
-    ck = torch.load(ROOT / "artifacts/p2/gnn.pt", map_location="cpu", weights_only=False)
+    ap = argparse.ArgumentParser(); ap.add_argument("--tofu", default="firm", choices=["silken","firm","extrafirm"]); args = ap.parse_args()
+    model_path = ROOT / ("artifacts/p2/gnn.pt" if args.tofu == "firm" else f"artifacts/p2/gnn/gnn_{args.tofu}.pt")
+    ck = torch.load(model_path, map_location="cpu", weights_only=False)
     model = GNNForce(); model.load_state_dict(ck["state"]); model.eval()
     pts = ck["pts"]; tets = ck["tets"]
     ei_np, _ = build_edges(tets); ei = torch.tensor(ei_np, dtype=torch.long)
@@ -84,7 +87,7 @@ def main():
                 print(step, "z", x[:, 2].min(), x[:, 2].max(), flush=True)
         if not np.all(np.isfinite(x)):
             print("NaN", step); break
-    np.savez(ROOT / "artifacts/p2/gnn/grasp_high.npz", rest=pts, x=x, frames=np.asarray(frames), records=np.asarray(records), tets=tets)
+    np.savez(ROOT / f"artifacts/p2/gnn/grasp_high_{args.tofu}.npz", rest=pts, x=x, frames=np.asarray(frames), records=np.asarray(records), tets=tets)
     print("final", x[:, 2].min(), x[:, 2].max(), "success", x[:, 2].min() > 0.005)
 
 

@@ -248,3 +248,11 @@ python scripts/inspect_run_log.py --latest
 - 安全窗口 9–13 mm；≥15 mm 挤压≥6.4 mm 判破损风险。
 - 接触/提升是位置约束近似，不是严格 Coulomb；渲染为 PyVista PBR，不是 3DGS。
 - 最终图：`artifacts/p2/gnn/p2_gnn_both.png`。
+
+
+## KB-029 P2 3DGS/Fin Ray 反馈
+
+- 位置约束是硬投影，不是真实摩擦；正确路线是 XPBD/柔顺接触 + 摩擦锥，力由约束乘子给出。
+- Fin Ray 参数已用于 Web 指骨：L≈45、根宽25.5、尖宽12.8、T1=2、T2=1.5、W=20、79.5°/17.8°。
+- 三种豆腐 GNN 已训练（silken/firm/extrafirm）；Web 可切换。
+- 当前 Web 是表面网格 + 程序化 Gaussian 点，存在面片感和点噪声；不是训练式 3DGS。
