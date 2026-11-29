@@ -115,14 +115,17 @@ function buildFingers(){
       // base mount
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.022,0.006), matRib);
       base.position.set(side*0.036,0,0.050); base.userData={side,baseX:base.position.x}; fingers.add(base);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.0014,0.016,0.020), matPad);
-      pad.position.set(side*0.026,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      // 连续软垫：沿 front beam 从指尖到中段，不是单点
+      const p1 = beam([side*0.0265,0,0.002],[side*0.0258,0,0.018],0.0025,0.018,matPad);
+      p1.userData={side,baseX:p1.position.x}; fingers.add(p1);
+      const p2 = beam([side*0.0258,0,0.018],[side*0.0248,0,0.034],0.0025,0.018,matPad);
+      p2.userData={side,baseX:p2.position.x}; fingers.add(p2);
     } else {
       // Hand-E 等效：刚性平行夹爪 + 软垫
       const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.006,0.020,0.045), matJaw);
       jaw.position.set(side*0.0245,0,0.026); jaw.userData={side,baseX:jaw.position.x}; fingers.add(jaw);
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.002,0.017,0.040), matPad);
-      pad.position.set(side*0.026,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(0.002,0.017,0.044), matPad);
+      pad.position.set(side*0.026,0,0.025); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     }
   }
 }
@@ -173,7 +176,7 @@ async function loadObject(type){
   geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("scl", new THREE.BufferAttribute(new Float32Array(n).fill(0.0012),1));
   points.geometry = geo;
-  fi=0; playing=false;
+  fi=9; playing=false;
   document.getElementById("btnPlay").textContent="播放";
   slider.value=fi; setFrame(fi,fi,0);
 }
@@ -196,7 +199,12 @@ function setFrame(a,b,t){
   // 先下探到豆腐，再闭合，再提升
   const approach = 0.045 * Math.max(0.0, 1.0 - (a + t) / 7.0);
   fingers.position.z = Math.max(0, z) + approach;
-  const close = 0.0140 * Math.min(1, (a+t) / 7.0);
+  // 按当前豆腐宽度求指垫目标位置，避免过闭合/悬空
+  let sideX = 0.0;
+  const nr0 = data.meta.n_rest;
+  for(let i=0;i<nr0;i++) sideX = Math.max(sideX, Math.abs(pos[i*3]));
+  const targetShift = Math.max(0.0, 0.026 - (sideX + 0.00125));
+  const close = targetShift * Math.min(1, (a+t) / 7.0);
   for(const ch of fingers.children){
     if(ch.userData && ch.userData.baseX !== undefined){
       ch.position.x = ch.userData.baseX - ch.userData.side * close;
