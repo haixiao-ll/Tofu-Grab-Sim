@@ -209,3 +209,10 @@ python scripts/inspect_run_log.py --latest
 - 新增 `p2_implicit_jax.py`：JAX 可微 iCANN 力 + 解析指垫接触 + Newton。
 - 初始 `nr≈0.0019`，闭合/提升时残差到 27 N，线搜索无法下降，`x` 基本不动。
 - 说明接触罚刚度/闭合步长/线搜索需要 continuation 和更好的接触平滑；原型尚未形成可用 P2。
+
+
+## KB-025 JAX 隐式阻尼 Newton 仍不收敛
+
+- 小步长 continuation + 限幅阻尼 Newton：settle 残差 0.015 N，close 后升到 4.3 N，lift 仍 4.2 N；
+- 豆腐 `zmin<0`（穿桌）、`zmax≈0.0201`，只轻微拉长；
+- 说明接触罚模型/线搜索/状态更新仍没有形成整体夹持；JAX 隐式原型不能直接交付 P2。

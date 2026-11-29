@@ -24,10 +24,10 @@ def main():
     p.add_argument("--tofu", default="firm", choices=["silken", "firm", "extrafirm"])
     p.add_argument("--target", type=float, default=0.014)
     p.add_argument("--lift", type=float, default=0.015)
-    p.add_argument("--inc", type=int, default=5)
-    p.add_argument("--newton", type=int, default=8)
-    p.add_argument("--kn", type=float, default=5000.0)
-    p.add_argument("--kf", type=float, default=3000.0)
+    p.add_argument("--inc", type=int, default=20)
+    p.add_argument("--newton", type=int, default=10)
+    p.add_argument("--kn", type=float, default=800.0)
+    p.add_argument("--kf", type=float, default=800.0)
     p.add_argument("--mu", type=float, default=1.0)
     p.add_argument("--dt-inc", type=float, default=0.005)
     a = p.parse_args()
@@ -106,15 +106,8 @@ def main():
                     dx = np.linalg.solve(J, -R)
                 except np.linalg.LinAlgError:
                     dx = np.linalg.lstsq(J, -R, rcond=None)[0]
-                alpha = 1.0
-                for _ in range(8):
-                    xt = x + alpha * dx
-                    Rt = np.asarray(Rfun(jnp.asarray(xt), close, lift))
-                    if np.max(np.abs(Rt)) < nr:
-                        x = xt; break
-                    alpha *= 0.5
-                else:
-                    break
+                dx = np.clip(dx, -5e-5, 5e-5)
+                x = x + 0.05 * dx
             xx = x.reshape(N, 3)
             print(tag, "it", it, "nr", nr, "z", xx[:, 2].min(), xx[:, 2].max())
             # 推进 iCANN 内部状态
