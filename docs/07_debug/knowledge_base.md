@@ -216,3 +216,11 @@ python scripts/inspect_run_log.py --latest
 - 小步长 continuation + 限幅阻尼 Newton：settle 残差 0.015 N，close 后升到 4.3 N，lift 仍 4.2 N；
 - 豆腐 `zmin<0`（穿桌）、`zmax≈0.0201`，只轻微拉长；
 - 说明接触罚模型/线搜索/状态更新仍没有形成整体夹持；JAX 隐式原型不能直接交付 P2。
+
+
+## 清理说明（2026-11-29）
+
+- 删除失败的 P2 软体脚本：`p2_soft_grasp.py`、`p2_soft_quasi.py`、`p2_soft_analytic.py`、`p2_implicit_jax.py`；
+- 删除对应 MuJoCo flex 场景 `p2_finray_tofu*.xml`；
+- 保留 P2 刚体 Fin Ray/Hand-E 力窗口与豆腐 block 网格，供 SOFA/FEM 重做；
+- 保留 iCANN-FEM 核、108 参考数据和 P1 文档/结果。
