@@ -304,3 +304,11 @@ python scripts/inspect_run_log.py --latest
 - 之前梁模型由 base 位移直接触发弯曲，属“先弯后碰”，不物理。
 - 已加刚性分支：front beam 未接触豆腐时整体刚性平移；只有 front 节点穿透侧平面才开始梁求解。
 - 但当前仍是节点接触，容易在指尖形成大弯曲；下一步改为 front beam 线段-豆腐表面连续接触，并按接触力限制 base 位移。
+
+
+## KB-036 SoMA MeshGraphNet 初步复现
+
+- 新增 `scripts/p2_mgn.py`：MeshGraphNet 预测加速度，节点含 x/rest/vel/f_ext/f_icann，边含相对方向/长度比。
+- 训练 400 epochs，MSE 从 6.57 降到 0.006。
+- rollout 不稳定：zmax 到 253 m；误差累积，不能用。
+- 下一步：加速度限幅/多步 teacher forcing/iCANN 物理损失/控制点反馈。
