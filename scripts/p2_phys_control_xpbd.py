@@ -32,7 +32,7 @@ def main():
     dt = 1e-3; steps = 1600; iters = 15; frames = []; rec = []
     for step in range(steps):
         lift = 0.035 * max(0.0, (step / steps - 0.30) / 0.70)
-        squeeze = 0.0010 * min(1.0, step / 300.0)
+        squeeze = 0.0040 * min(1.0, step / 300.0)
         ctrl = ctrl0.copy()
         ctrl[:, 0] -= np.sign(ctrl[:, 0]) * squeeze
         ctrl[:, 2] += lift
