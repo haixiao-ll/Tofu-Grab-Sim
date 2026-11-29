@@ -224,3 +224,10 @@ python scripts/inspect_run_log.py --latest
 - 删除对应 MuJoCo flex 场景 `p2_finray_tofu*.xml`；
 - 保留 P2 刚体 Fin Ray/Hand-E 力窗口与豆腐 block 网格，供 SOFA/FEM 重做；
 - 保留 iCANN-FEM 核、108 参考数据和 P1 文档/结果。
+
+
+## KB-026 scikit-fem KKT 主动集：Newton 仍不前进
+
+- `p2_stick_contact_v2.py`：法向/切向约束按主动集加入；settle C=0，close 后 C=86/172。
+- 但每个增量 `it=0`，`z` 仍 0..0.02，`lam=0`；线搜索第一步就不下降。
+- 说明 KKT 初始残差/雅可比/约束一致性还有问题，接触摩擦仍未工作。
