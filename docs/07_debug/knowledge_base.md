@@ -267,3 +267,10 @@ python scripts/inspect_run_log.py --latest
   - https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper
   - https://github.com/vekkax/Fin-ray-Soft-Gripper
 - 结论：指骨必须用梁/铰链 + 软垫，不能刚性板；豆腐接触与指骨弯曲需同一 XPBD 子步。
+
+
+## KB-031 Fin Ray 贴合修正
+
+- 基座/指尖上下翻转已修（基座 z=0.05，指尖 z=0.002）。
+- 指垫从 z=0.026 下移到 0.012，闭合量 14 mm；GNN 豆腐最终半宽≈11.4 mm，指垫内面约 10.5 mm，几何上接触。
+- 仍只是几何贴合，不是梁弯曲/XPBD 接触；front/back 梁仍需弯曲约束。

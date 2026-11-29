@@ -110,13 +110,13 @@ function buildFingers(){
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.022,0.006), matRib);
       base.position.set(side*0.036,0,0.050); base.userData={side,baseX:base.position.x}; fingers.add(base);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.0014,0.016,0.020), matPad);
-      pad.position.set(side*0.024,0,0.026); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      pad.position.set(side*0.024,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     } else {
       // Hand-E 等效：刚性平行夹爪 + 软垫
       const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.006,0.020,0.045), matJaw);
       jaw.position.set(side*0.0245,0,0.026); jaw.userData={side,baseX:jaw.position.x}; fingers.add(jaw);
       const pad = new THREE.Mesh(new THREE.BoxGeometry(0.002,0.017,0.040), matPad);
-      pad.position.set(side*0.024,0,0.026); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
+      pad.position.set(side*0.024,0,0.012); pad.userData={side,baseX:pad.position.x}; fingers.add(pad);
     }
   }
 }
@@ -188,7 +188,7 @@ function setFrame(a,b,t){
   geo.attributes.position.needsUpdate=true; geo.attributes.color.needsUpdate=true;
   const z=A.points[0][2]*(1-t)+B.points[0][2]*t;
   fingers.position.z = Math.max(0,z);
-  const close = 0.010 * Math.min(1, (a+t) / 7.0);
+  const close = 0.0140 * Math.min(1, (a+t) / 7.0);
   for(const ch of fingers.children){
     if(ch.userData && ch.userData.baseX !== undefined){
       ch.position.x = ch.userData.baseX - ch.userData.side * close;
