@@ -312,3 +312,15 @@ python scripts/inspect_run_log.py --latest
 - 训练 400 epochs，MSE 从 6.57 降到 0.006。
 - rollout 不稳定：zmax 到 253 m；误差累积，不能用。
 - 下一步：加速度限幅/多步 teacher forcing/iCANN 物理损失/控制点反馈。
+
+
+## KB-037 iCANN/GNN 速度修正平衡
+
+- 不再把 iCANN 节点力当 m*a：a_true std=0.0836，a_phys std=4382，差 5 个数量级。
+- 改成 iCANN 作为节点特征，GNN 预测速度；与上一帧速度混合 λ：
+  - λ=0：mean err 2.36 mm
+  - λ=0.25：0.95 mm
+  - λ=0.5：0.88 mm（最好）
+  - λ=1：0.97 mm
+- 保存 λ=0.25 rollout，最终提升约 7 mm；还没到 35 mm。
+- 结论：λ=0.5 是当前平衡点；iCANN 只做材料/特征，GNN 做速度修正。
