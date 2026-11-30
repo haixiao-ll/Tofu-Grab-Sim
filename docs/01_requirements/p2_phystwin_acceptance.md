@@ -50,3 +50,12 @@
   - 避免误差累积。
 - 渲染：`artifacts/p2/phys/mgn_final.png`。
 - 明确：不是 autonomous rollout；是 GNN 一步修正 + 物理特征的可视化验证。
+
+
+## Web 3D 平台
+
+- `web/p2_phys/index.html`
+- `web/p2_phys/frames.json`
+- 启动：`python -m http.server 8000 --directory web`
+- URL：`http://127.0.0.1:8000/p2_phys/`
+- 默认停在最后一帧；可播放/拖动时间轴/旋转缩放。
