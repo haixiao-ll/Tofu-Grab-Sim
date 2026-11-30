@@ -21,8 +21,11 @@ def boundary_faces(tets):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    z = np.load(ROOT / "artifacts/p2/phys/mgn_hybrid.npz")
-    frames = z["frames"]; rest = z["rest"]; tets = z["tets"]
+    z = np.load(ROOT / "artifacts/p2/phys/control_xpbd.npz")
+    frames = z["frames"]; rest = z["rest"]
+    import meshio
+    mm = meshio.read(ROOT / "assets/mujoco/tofu_block_coarse.msh")
+    tets = np.asarray([c.data for c in mm.cells if c.type == "tetra"][0], dtype=int)
     tri = boundary_faces(tets)
     base = np.vstack([rest, rest[tri].mean(1)])
     ctrl_base = np.array([[sx, y, zc] for sx in (-0.011, 0.011)

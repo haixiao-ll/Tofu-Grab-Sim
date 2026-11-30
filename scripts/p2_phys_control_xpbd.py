@@ -22,10 +22,16 @@ def main():
     edges = np.asarray(edges, dtype=int)
     rest = np.linalg.norm(pts[edges[:, 0]] - pts[edges[:, 1]], axis=1)
     ctrl0 = np.array([[sx, y, z] for sx in (-0.015, 0.015) for z in (0.004, 0.010, 0.016) for y in (-0.006, 0.0, 0.006)])
+    # 面积接触：把每个控制点负责的侧面节点都连上（不是每点只连 3 个）
     cedges = []
-    for ci, c in enumerate(ctrl0):
-        for j in np.argsort(np.linalg.norm(pts - c, axis=1))[:3]:
-            cedges.append((ci, int(j)))
+    for side in (-1, 1):
+        pidx = np.where((np.sign(pts[:,0]) == side) & (np.abs(pts[:,0]) > 0.012) &
+                        (pts[:,2] > 0.001) & (pts[:,2] < 0.019) &
+                        (np.abs(pts[:,1]) < 0.008))[0]
+        for j in pidx:
+            cand = np.where(np.sign(ctrl0[:,0]) == side)[0]
+            ci = cand[np.argmin(np.linalg.norm(ctrl0[cand] - pts[j], axis=1))]
+            cedges.append((int(ci), int(j)))
     cedges = np.asarray(cedges)
     crest = np.linalg.norm(ctrl0[cedges[:, 0]] - pts[cedges[:, 1]], axis=1)
     x = pts.copy(); v = np.zeros_like(x)

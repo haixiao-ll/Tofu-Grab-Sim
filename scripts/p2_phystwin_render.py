@@ -48,8 +48,6 @@ def main():
         for zc in (0.004, 0.010, 0.016):
             for y in (-0.006, 0.0, 0.006):
                 pts.append([sx * 0.014, y, zc + 0.035])
-        pad = pv.Cube(center=(sx * 0.0165, 0.0, 0.045), x_length=0.003, y_length=0.016, z_length=0.020)
-        pl.add_mesh(pad, color="#e0a63b", pbr=True, roughness=0.55)
         # 连接线（弹簧）
         for p in pts:
             line = pv.Line(np.array([sx * 0.016, 0.0, p[2]]), np.array([sx * 0.011, 0.0, p[2] - 0.004]))
