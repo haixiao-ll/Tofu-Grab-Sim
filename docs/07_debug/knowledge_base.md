@@ -332,3 +332,12 @@ python scripts/inspect_run_log.py --latest
 - 20 项约束一次性全开：loss 2.8e11，rollout NaN。
 - 只开数据+0.1*iCANN 力：loss 3–10，纯 rollout 仍饱和到 clamp，不能作为仿真。
 - 结论：必须逐项归一化/逐项加权重；一次全开会数值爆炸。
+
+
+## KB-039 纯 GNN 分阶段训练
+
+- `p2_pure_gnn2.py`：iCANN 只做力标签；GNN 输入不含 iCANN；输出速度残差 + 力。
+- 主约束：速度、iCANN 力、J/体积、边应变。
+- 600 epochs：总 loss 0.040，速度 0.036，物理 0.0135。
+- 纯 rollout 仍饱和到 z=0.2 clamp；不能作为仿真。
+- 下一步：去掉速度/力的混合头干扰，单独训练速度；用 scheduled sampling；约束只保留 J 和应变。
