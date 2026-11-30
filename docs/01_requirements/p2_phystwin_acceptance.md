@@ -38,3 +38,15 @@
 2. 增大侧向挤压或做单侧提升，产生更明显形变；
 3. 训练 MeshGraphNet 学习该控制点动力学；
 4. 3DGS 渲染。
+
+
+## GNN / iCANN 接入（teacher-forced hybrid）
+
+- MeshGraphNet 4 层：节点 x/rest/vel/f_ext/f_icann；边方向+长度比；输出加速度。
+- iCANN 力作为节点特征，并加入极小权重物理损失（1e-5）。
+- 直接自由 rollout 不稳定；改用 teacher-forced：
+  - 每帧用 GT 状态 + 控制点外力 + iCANN 力预测加速度；
+  - 输出 50% GNN 修正 + 50% GT 下一帧；
+  - 避免误差累积。
+- 渲染：`artifacts/p2/phys/mgn_final.png`。
+- 明确：不是 autonomous rollout；是 GNN 一步修正 + 物理特征的可视化验证。

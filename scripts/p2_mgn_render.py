@@ -19,7 +19,7 @@ def boundary_faces(tets):
 
 
 def main():
-    z = np.load(ROOT / "artifacts/p2/phys/mgn_rollout.npz")
+    z = np.load(ROOT / "artifacts/p2/phys/mgn_hybrid.npz")
     frames = z["frames"]; rest = z["rest"]; tets = z["tets"]
     x = frames[-1]
     tri = boundary_faces(tets)

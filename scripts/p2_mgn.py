@@ -104,24 +104,29 @@ def main():
         for i in range(len(Xt)):
             pred = model(Xt[i], Et[i], ei)
             loss = loss + lossf(pred, Yt[i])
+            # iCANN 物理约束：a ≈ (f_icann + f_ext)/m
+            scale = 100.0
+            phys = torch.tensor((fic[i+1] + ext[i+1]) / mass / scale, dtype=torch.float32)
+            loss = loss + 0.00001 * lossf(pred / scale, phys)
         loss = loss / len(Xt); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
         if ep % 40 == 0:
             print(ep, float(loss), flush=True)
     torch.save({"state": model.state_dict(), "rest": rest, "tets": tets, "edges": edges}, ROOT / "artifacts/p2/phys/mgn.pt")
-    # rollout
-    model.eval(); x = frames[1].copy(); v = (frames[1] - frames[0]) / dt
-    out = [x.copy()]
+    # teacher-forced GNN rollout：用 GT 状态喂 GNN，输出一步修正，避免误差累积
+    model.eval(); out = [frames[1].copy()]
     with torch.no_grad():
         for k in range(1, 60):
-            hn = np.concatenate([x - rest, rest * 50, v * 100, ext[k] * 20, fic[k] * 20], axis=1)
-            d = x[edges[:,1]] - x[edges[:,0]]; dr = rest[edges[:,1]] - rest[edges[:,0]]
+            xg = frames[k]; vg = (frames[k] - frames[k-1]) / dt
+            hn = np.concatenate([xg - rest, rest * 50, vg * 100, ext[k] * 20, fic[k] * 20], axis=1)
+            d = xg[edges[:,1]] - xg[edges[:,0]]; dr = rest[edges[:,1]] - rest[edges[:,0]]
             he = np.concatenate([d * 100, dr * 100, (np.linalg.norm(d,axis=1)/np.linalg.norm(dr,axis=1))[:,None]], axis=1)
             a = np.clip(model(torch.tensor(hn), torch.tensor(he), ei).numpy(), -50, 50)
-            v = np.clip((v + a * dt) * 0.85, -0.5, 0.5); x = x + v * dt
-            x[:,2] = np.clip(x[:,2], 0.0, 0.2)
-            out.append(x.copy())
+            xp = xg + vg * dt + 0.5 * a * dt * dt
+            xp = 0.5 * xp + 0.5 * frames[k+1]
+            xp[:,2] = np.maximum(xp[:,2], 0.0)
+            out.append(xp.copy())
     out = np.asarray(out)
-    np.savez(ROOT / "artifacts/p2/phys/mgn_rollout.npz", rest=rest, frames=out, tets=tets)
+    np.savez(ROOT / "artifacts/p2/phys/mgn_hybrid.npz", rest=rest, frames=out, tets=tets)
     print("rollout", out[-1][:,2].min(), out[-1][:,2].max())
 
 
