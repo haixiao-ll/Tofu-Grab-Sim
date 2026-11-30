@@ -105,9 +105,9 @@ def main():
             pred = model(Xt[i], Et[i], ei)
             loss = loss + lossf(pred, Yt[i])
             # iCANN 物理约束：a ≈ (f_icann + f_ext)/m
-            scale = 100.0
-            phys = torch.tensor((fic[i+1] + ext[i+1]) / mass / scale, dtype=torch.float32)
-            loss = loss + 0.00001 * lossf(pred / scale, phys)
+            phys = torch.tensor(fic[i+1] + ext[i+1], dtype=torch.float32)
+            scale = torch.std(phys) + 1e-6
+            loss = loss + 0.10 * lossf((mass * pred) / scale, phys / scale)
         loss = loss / len(Xt); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
         if ep % 40 == 0:
             print(ep, float(loss), flush=True)

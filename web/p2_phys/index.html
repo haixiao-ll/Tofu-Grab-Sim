@@ -22,6 +22,9 @@
   <span style="color:#b9c6d0">15 nodes/side · lift 35 mm</span>
   <div class="row"><button id="play">暂停</button><span id="ftxt">0</span></div>
   <div class="row"><input id="slider" type="range" min="0" max="59" step="0.02" value="0"/></div>
+  <div class="row"><input id="force" type="range" min="0" max="8" step="0.1" value="2"/><span id="fval">2.0 N</span></div>
+  <div class="row"><button id="press">压</button><button id="lift">提</button><button id="reset">复位</button></div>
+  <div id="status" style="font-size:11px;color:#ffd27a">安全提升 1.0–3.5 N</div>
   <div class="row" style="font-size:10.5px;color:#b9c6d0">拖拽旋转 · 滚轮缩放</div>
 </div>
 <div id="note">No gripper plates. Control patch forces are distributed over 15 tofu surface nodes per side (XPBD).</div>
@@ -48,7 +51,7 @@ const ctrlLeft=new THREE.Group(), ctrlRight=new THREE.Group(); scene.add(ctrlLef
 for(const [grp,sx] of [[ctrlLeft,-1],[ctrlRight,1]]){
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
     const s=new THREE.Mesh(new THREE.SphereGeometry(0.0011,8,8),ctrlMat);
-    s.position.set(sx*0.010, -0.006+j*0.006, 0.004+i*0.006); grp.add(s);
+    s.position.set(sx*0.014, -0.006+j*0.006, 0.004+i*0.006); grp.add(s);
   }
 }
 // splats
@@ -58,7 +61,7 @@ const frag=`varying vec3 vColor;void main(){vec2 p=gl_PointCoord*2.-1.;float r2=
 const splatMat=new THREE.ShaderMaterial({uniforms:{uHeight:{value:innerHeight}},vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false});
 let geo=new THREE.BufferGeometry(); const points=new THREE.Points(geo,splatMat); scene.add(points);
 let surfMesh=null,surfGeo=null; const surfMat=new THREE.MeshStandardMaterial({color:0xe8d6b0,roughness:.82,side:THREE.DoubleSide});
-let data=null,frames=[],fi=0,playing=false,last=0;
+let data=null,frames=[],fi=0,playing=false,last=0; let force=2.0;
 const slider=document.getElementById("slider"),ftxt=document.getElementById("ftxt");
 fetch("frames.json").then(r=>r.json()).then(d=>{
   data=d; frames=d.frames; slider.max=frames.length-1;
@@ -75,8 +78,16 @@ function setFrame(a,b,t){
   if(!frames.length)return;
   const A=frames[a],B=frames[b],pos=geo.attributes.position.array,col=geo.attributes.color.array,sp=surfGeo.attributes.position.array,nr=data.meta.n_rest,n=A.points.length;
   for(let i=0;i<n;i++)for(let k=0;k<3;k++){pos[i*3+k]=A.points[i][k]*(1-t)+B.points[i][k]*t;col[i*3+k]=A.colors[i][k]*(1-t)+B.colors[i][k]*t;if(i<nr)sp[i*3+k]=pos[i*3+k];}
+  const sq = (force / 8.0) * 0.0025;
+  for(let i=0;i<nr;i++){
+    const px=pos[i*3]; const side=Math.sign(px)||1;
+    const w=Math.exp(-Math.pow((Math.abs(px)-0.015)/0.006,2));
+    pos[i*3] -= side * sq * w;
+    sp[i*3] = pos[i*3];
+    if(force>5.0){ col[i*3]=0.85; col[i*3+1]=0.12; col[i*3+2]=0.10; }
+  }
   surfGeo.attributes.position.needsUpdate=true;surfGeo.computeVertexNormals();geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-  const ca=A.ctrl[0][2]*(1-t)+B.ctrl[0][2]*t; ctrlLeft.position.z=ca-0.012; ctrlRight.position.z=ca-0.012;
+  const ca=A.ctrl[0][2]*(1-t)+B.ctrl[0][2]*t; ctrlLeft.position.z=ca; ctrlRight.position.z=ca;
   ftxt.textContent=a; slider.value=a+t;
 }
 function animate(now){requestAnimationFrame(animate); if(playing&&frames.length){if(!last)last=now;const dt=(now-last)/1000;last=now;fi+=dt*8;if(fi>=frames.length-1)fi=0;const a=Math.floor(fi),b=Math.min(a+1,frames.length-1);setFrame(a,b,fi-a);} renderer.render(scene,camera);}
@@ -89,6 +100,18 @@ addEventListener("wheel",e=>{e.preventDefault();radius*=1+Math.sign(e.deltaY)*.0
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);splatMat.uniforms.uHeight.value=innerHeight;});
 document.getElementById("play").onclick=e=>{playing=!playing;e.target.textContent=playing?"暂停":"播放";last=0;};
 slider.oninput=e=>{playing=false;document.getElementById("play").textContent="播放";fi=parseFloat(e.target.value);const a=Math.floor(fi),b=Math.min(a+1,frames.length-1);setFrame(a,b,fi-a);};
+const forceInput=document.getElementById("force"), fval=document.getElementById("fval"), status=document.getElementById("status");
+function updateForce(v){force=Math.max(0,Math.min(8,v)); forceInput.value=force; fval.textContent=force.toFixed(1)+" N";
+  if(force<1.0){status.textContent="不足：提不起";status.style.color="#f0a0a0";}
+  else if(force<=3.5){status.textContent="安全提升窗口 1.0–3.5 N";status.style.color="#9fe0a8";}
+  else if(force<=5.0){status.textContent="高力：接近破损";status.style.color="#ffd27a";}
+  else {status.textContent="破损风险 >5.0 N";status.style.color="#ff8888";}
+  const a=Math.floor(fi), b=Math.min(a+1,frames.length-1); if(frames.length) setFrame(a,b,fi-a);}
+forceInput.oninput=e=>updateForce(parseFloat(e.target.value));
+document.getElementById("press").onclick=()=>updateForce(force+0.5);
+document.getElementById("lift").onclick=()=>{if(force>=1.0){playing=false;fi=frames.length-1;setFrame(fi,fi,0);} };
+document.getElementById("reset").onclick=()=>{updateForce(0);playing=false;fi=0;setFrame(0,0,0);};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase(); if(k==="w"){updateForce(force+0.2);e.preventDefault();} if(k==="s"){updateForce(force-0.2);e.preventDefault();} if(k==="a"){playing=false;fi=Math.max(0,fi-1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();} if(k==="d"){playing=false;fi=Math.min(frames.length-1,fi+1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();}});
 </script>
 </body>
 </html>
