@@ -324,3 +324,11 @@ python scripts/inspect_run_log.py --latest
   - λ=1：0.97 mm
 - 保存 λ=0.25 rollout，最终提升约 7 mm；还没到 35 mm。
 - 结论：λ=0.5 是当前平衡点；iCANN 只做材料/特征，GNN 做速度修正。
+
+
+## KB-038 纯 GNN + iCANN 参考 + 20 物理约束（尝试）
+
+- `p2_pure_gnn.py`：iCANN 不作为输入，只作为节点力标签；GNN 输出速度/力。
+- 20 项约束一次性全开：loss 2.8e11，rollout NaN。
+- 只开数据+0.1*iCANN 力：loss 3–10，纯 rollout 仍饱和到 clamp，不能作为仿真。
+- 结论：必须逐项归一化/逐项加权重；一次全开会数值爆炸。
