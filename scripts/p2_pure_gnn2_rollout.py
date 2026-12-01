@@ -32,6 +32,6 @@ with torch.no_grad():
         hn=(np.concatenate([x.numpy()-rest,rest*50,v.numpy()*100,ext_at(x.numpy())*20],1)-Hm)/Hs
         d=x[edges[:,1]]-x[edges[:,0]]; dr=torch.tensor(rest[edges[:,1]]-rest[edges[:,0]])
         he=(np.concatenate([d.numpy()*100,dr.numpy()*100,(d.norm(dim=1)/dr.norm(dim=1))[:,None].numpy()],1)-Em)/Es
-        vp,_=model(torch.tensor(hn,dtype=torch.float32),torch.tensor(he,dtype=torch.float32),ei); v=v+vp*dv_s; x=x+v*0.02; x[:,2]=torch.clamp(x[:,2],0,0.2); out.append(x.numpy().copy())
+        vp=model(torch.tensor(hn,dtype=torch.float32),torch.tensor(he,dtype=torch.float32),ei); v=v+vp*dv_s; x=x+v*0.02; x[:,2]=torch.clamp(x[:,2],0,0.2); out.append(x.numpy().copy())
 out=np.asarray(out); np.savez(ROOT/"artifacts/p2/phys/pure_gnn2_rollout.npz",rest=rest,frames=out,tets=tets)
 print("rollout",out[-1][:,2].min(),out[-1][:,2].max())

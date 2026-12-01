@@ -21,13 +21,13 @@ class Net(nn.Module):
         super().__init__(); self.ne=nn.Linear(nin,h); self.ee=nn.Linear(ein,h)
         self.msg=nn.Sequential(nn.Linear(3*h,h),nn.SiLU(),nn.Linear(h,h))
         self.upd=nn.Sequential(nn.Linear(2*h,h),nn.SiLU(),nn.Linear(h,h))
-        self.vh=nn.Linear(h,3); self.fh=nn.Linear(h,3); self.L=L
+        self.vh=nn.Linear(h,3); self.L=L
     def forward(self,hn,he,ei):
         h=self.ne(hn); e=self.ee(he); s,d=ei
         for _ in range(self.L):
             m=self.msg(torch.cat([h[s],h[d],e],-1)); a=torch.zeros_like(h).index_add_(0,d,m)
             h=h+self.upd(torch.cat([h,a],-1))
-        return self.vh(h), self.fh(h)
+        return self.vh(h)
 
 
 def main():
@@ -74,15 +74,16 @@ def main():
     for ep in range(600):
         opt.zero_grad(); loss=0.0; dl=0.0; pl=0.0
         for i in range(len(Ht)):
-            vp,fp=model(Ht[i],Et[i],ei)
-            lv=mse(vp,Vt[i]); lf=mse(fp,Ft[i])
+            hn = Ht[i] + 0.01 * torch.randn_like(Ht[i])
+            vp=model(hn,Et[i],ei)
+            lv=mse(vp,Vt[i])
             xnext=torch.tensor(fr[i])+ (torch.tensor(vprev[i])+vp*dv_s)*dt
             Xe=xnext[tt]; Ds=torch.stack([Xe[:,1]-Xe[:,0],Xe[:,2]-Xe[:,0],Xe[:,3]-Xe[:,0]],2)
             Fm=Ds@torch.tensor(fem.Dm_inv); J=torch.det(Fm).clamp_min(1e-6)
             lJ=((J-1)**2).mean()+torch.relu(-J+0.5).mean()
             d=xnext[edges[:,1]]-xnext[edges[:,0]]; L0=torch.tensor(np.linalg.norm(rest[edges[:,1]]-rest[edges[:,0]],axis=1))
             lstrain=((d.norm(dim=1)/L0-1)**2).mean()
-            loss=loss+lv+0.02*lf+0.01*lJ+0.01*lstrain
+            loss=loss+lv+0.01*lJ+0.01*lstrain
             dl+=float(lv); pl+=float(lJ+lstrain)
         loss=loss/len(Ht); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step()
         if ep%100==0: print(ep,float(loss),"vel",dl/len(Ht),"phys",pl/len(Ht),flush=True)
@@ -94,7 +95,7 @@ def main():
             u=x-torch.tensor(rest); hn=torch.tensor((np.concatenate([u.numpy(),rest*50,v.numpy()*100,ext_at(x.numpy())*20],1)-Hm)/Hs)
             d=x[edges[:,1]]-x[edges[:,0]]; dr=torch.tensor(rest[edges[:,1]]-rest[edges[:,0]])
             he=torch.tensor((np.concatenate([d.numpy()*100,dr.numpy()*100,(d.norm(dim=1)/dr.norm(dim=1))[:,None].numpy()],1)-Em)/Es)
-            vp,_=model(hn,he,ei); dvp=vp*dv_s; v=v+dvp; x=x+v*dt; x[:,2]=torch.clamp(x[:,2],0,0.2); out.append(x.numpy().copy())
+            vp=model(hn,he,ei); dvp=vp*dv_s; v=v+dvp; x=x+v*dt; x[:,2]=torch.clamp(x[:,2],0,0.2); out.append(x.numpy().copy())
     out=np.asarray(out); np.savez(ROOT/"artifacts/p2/phys/pure_gnn2_rollout.npz",rest=rest,frames=out,tets=tets)
     print("rollout",out[-1][:,2].min(),out[-1][:,2].max())
 
