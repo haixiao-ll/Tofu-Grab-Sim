@@ -341,3 +341,11 @@ python scripts/inspect_run_log.py --latest
 - 600 epochs：总 loss 0.040，速度 0.036，物理 0.0135。
 - 纯 rollout 仍饱和到 z=0.2 clamp；不能作为仿真。
 - 下一步：去掉速度/力的混合头干扰，单独训练速度；用 scheduled sampling；约束只保留 J 和应变。
+
+
+## KB-040 纯 GNN scheduled sampling
+
+- `p2_pure_gnn3.py`：单速度头、闭环 scheduled sampling p→0.8、J/应变约束、iCANN 力辅助标签。
+- 训练 loss 0.00015；rollout zmin=0, zmax=0.0597，数值稳定。
+- 但几何崩成尖刺：没有足够体积/面积约束，单步监督在闭环仍然坍塌。
+- 下一步：加体积/四面体不反转 + 表面面积/边约束，减小 scheduled sampling 初始噪声。
