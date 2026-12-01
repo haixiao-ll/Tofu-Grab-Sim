@@ -349,3 +349,11 @@ python scripts/inspect_run_log.py --latest
 - 训练 loss 0.00015；rollout zmin=0, zmax=0.0597，数值稳定。
 - 但几何崩成尖刺：没有足够体积/面积约束，单步监督在闭环仍然坍塌。
 - 下一步：加体积/四面体不反转 + 表面面积/边约束，减小 scheduled sampling 初始噪声。
+
+
+## KB-041 纯 GNN + 体积/面积/平滑约束
+
+- 加四面体体积>0、表面面积、拉普拉斯平滑；训练 loss 0.00033。
+- rollout zmin=0，zmax=0.0716；数值稳定。
+- 但几何仍崩（高瘦/尖刺），说明单步速度监督 + 弱约束仍不足以保持形状。
+- 结论：纯 GNN 闭环还需要更强的形状约束或 residual/XPBD 骨架。

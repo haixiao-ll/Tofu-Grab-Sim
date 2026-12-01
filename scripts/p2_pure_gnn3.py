@@ -11,6 +11,14 @@ import torch
 import torch.nn as nn
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def boundary_faces(tets):
+    d = {}
+    for t in tets:
+        for a,b,c in ((0,1,2),(0,1,3),(0,2,3),(1,2,3)):
+            k=tuple(sorted((int(t[a]),int(t[b]),int(t[c]))))
+            d[k]=d.get(k,0)+1
+    return np.asarray([k for k,v in d.items() if v==1],dtype=np.int64)
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "data/extracted/model_training"))
 from tofu_sim.sim.icann_fem import ICANNFem, FemState  # noqa: E402
@@ -56,6 +64,12 @@ def main():
     fem.free=np.ones(n,bool); fem.bodyid=np.arange(n); fem.dofadr=np.arange(3*n).reshape(n,3)
     fem.state=FemState(np.repeat(np.eye(3)[None],len(tets),0),np.repeat(np.eye(3)[None],len(tets),0))
     fic=np.asarray([fem.forces_at(x)[0] for x in fr[:-1]],np.float32); f_s=float(np.std(fic)+1e-6)
+    tri=boundary_faces(tets); tri_t=torch.tensor(tri)
+    rv=rest[tets]; rvol=torch.abs(torch.det(torch.stack([torch.tensor(rv[:,1]-rv[:,0]),torch.tensor(rv[:,2]-rv[:,0]),torch.tensor(rv[:,3]-rv[:,0])],2)))/6.0
+    ra=torch.linalg.norm(torch.cross(torch.tensor(rest[tri[:,1]]-rest[tri[:,0]]),torch.tensor(rest[tri[:,2]]-rest[tri[:,0]]),dim=1),dim=1)/2.0
+    ones=torch.ones(len(edges)); deg=torch.zeros(n)
+    deg.index_add_(0,torch.tensor(edges[:,0]),ones); deg.index_add_(0,torch.tensor(edges[:,1]),ones)
+    deg=deg.clamp_min(1.0)
     # 归一化统计
     H=[];E=[]
     for k in range(len(vels)):
@@ -87,7 +101,15 @@ def main():
                 lJ=((J-1)**2).mean()+torch.relu(-J+0.5).mean()
                 d=xnew[edges[:,1]]-xnew[edges[:,0]]; L0=torch.tensor(np.linalg.norm(rest[edges[:,1]]-rest[edges[:,0]],axis=1))
                 lst=((d.norm(dim=1)/L0-1)**2).mean()
-                loss=loss+lv+lx+lf+0.01*lJ+0.01*lst; nw+=1
+                vol=torch.abs(torch.det(Ds))/6.0
+                lvol=torch.relu(-torch.det(Ds)).mean()+((vol/rvol-1)**2).mean()
+                ar=torch.linalg.norm(torch.cross(xnew[tri[:,1]]-xnew[tri[:,0]],xnew[tri[:,2]]-xnew[tri[:,0]],dim=1),dim=1)/2.0
+                larea=((ar/ra-1)**2).mean()
+                nsum=torch.zeros_like(xnew)
+                nsum.index_add_(0,torch.tensor(edges[:,0]),xnew[edges[:,1]])
+                nsum.index_add_(0,torch.tensor(edges[:,1]),xnew[edges[:,0]])
+                lap=((xnew-nsum/deg[:,None])**2).mean()
+                loss=loss+lv+lx+lf+0.01*lJ+0.01*lst+0.10*lvol+0.05*larea+0.01*lap; nw+=1
                 if np.random.rand()<p:
                     x=torch.tensor(fr[k+1]); v=torch.tensor(vels[k+1])
                 else:
