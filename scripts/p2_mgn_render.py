@@ -19,7 +19,7 @@ def boundary_faces(tets):
 
 
 def main():
-    z = np.load(ROOT / "artifacts/p2/phys/pure_gnn3_rollout.npz")
+    z = np.load(ROOT / "artifacts/p2/phys/xpbd_gnn_teacher.npz")
     frames = z["frames"]; rest = z["rest"]; tets = z["tets"]
     x = frames[-1]
     tri = boundary_faces(tets)
@@ -49,7 +49,7 @@ def main():
                             color="#b07a24", pbr=True, roughness=0.5)
     pl.camera_position = [(0.09, -0.12, 0.09), (0.0, 0.0, 0.030), (0.0, 0.0, 1.0)]
     pl.camera.zoom(1.25)
-    pl.add_text("P2  |  Pure GNN tofu  |  control-point drag  |  iCANN physics feature",
+    pl.add_text("P2  |  XPBD+GNN tofu  |  control-point drag  |  iCANN physics feature",
                 position="upper_left", font_size=12, color="#25313a")
     pl.show(screenshot=str(ROOT / "artifacts/p2/phys/mgn_final.png"), auto_close=True)
     print("saved")
