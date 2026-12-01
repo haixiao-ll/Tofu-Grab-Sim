@@ -19,7 +19,7 @@
 <div id="app"></div>
 <div id="hud">
   <b>P2 · XPBD + GNN residual</b><br/>
-  <span style="color:#b9c6d0">teacher-forced residual · control patch</span>
+  <span style="color:#b9c6d0">autonomous residual · lift 34 mm</span>
   <div class="row"><button id="play">暂停</button><span id="ftxt">0</span></div>
   <div class="row"><input id="slider" type="range" min="0" max="59" step="0.02" value="0"/></div>
   <div class="row"><input id="force" type="range" min="0" max="8" step="0.1" value="2"/><span id="fval">2.0 N</span></div>
@@ -27,7 +27,7 @@
   <div id="status" style="font-size:11px;color:#ffd27a">安全提升 1.0–3.5 N</div>
   <div class="row" style="font-size:10.5px;color:#b9c6d0">拖拽旋转 · 滚轮缩放</div>
 </div>
-<div id="note">No gripper plates. Control patch forces are distributed over 15 tofu surface nodes per side (XPBD).</div>
+<div id="note">XPBD backbone + GNN autonomous residual; iCANN feature. 15 surface nodes/side, no gripper plates.</div>
 <div id="err"></div>
 <script>window.onerror=(m,s,l)=>{document.getElementById("err").textContent=m+" @"+l;};</script>
 <script type="module">

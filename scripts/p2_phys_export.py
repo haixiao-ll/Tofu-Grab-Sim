@@ -21,7 +21,7 @@ def boundary_faces(tets):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    z = np.load(ROOT / "artifacts/p2/phys/xpbd_gnn_teacher.npz")
+    z = np.load(ROOT / "artifacts/p2/phys/xpbd_gnn_auto.npz")
     frames = z["frames"]; rest = z["rest"]
     import meshio
     mm = meshio.read(ROOT / "assets/mujoco/tofu_block_coarse.msh")
