@@ -59,3 +59,14 @@
 - 启动：`python -m http.server 8000 --directory web`
 - URL：`http://127.0.0.1:8000/p2_phys/`
 - 默认停在最后一帧；可播放/拖动时间轴/旋转缩放。
+
+
+## XPBD + iCANN 特征 + GNN 自主残差
+
+- XPBD 骨架：15 节点/侧控制 patch，80 帧；
+- GNN 节点特征加入 iCANN 力；
+- GNN 输出相对 XPBD 的残差；
+- 自主闭环 residual rollout，不再 teacher-forced；
+- 最终 zmin=0.03428 m，zmax=0.05670 m，提升约 34.3 mm；
+- 3D 平台：http://127.0.0.1:8000/p2_phys/
+- 说明：iCANN 目前是 GNN 特征，尚未把 iCANN 模量写入 XPBD 弹簧标定。
