@@ -1,0 +1,5 @@
+{"event": "mesh", "n": 258}
+{"event": "control_points", "n": 18}
+{"event": "sim", "method": "XPBD+iCANN+autonomous GNN residual", "lift_mm": 35}
+{"event": "result", "zmin": 0.03467, "zmax": 0.05598}
+{"event": "render", "file": "artifacts/p2/phys/mgn_final.png"}
