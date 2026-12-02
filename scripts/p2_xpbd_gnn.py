@@ -40,6 +40,11 @@ def main():
         for j in range(i+1,n):
             if np.linalg.norm(rest[j]-rest[i])<0.011: es.append((i,j))
     edges=np.asarray(es); L0=np.linalg.norm(rest[edges[:,1]]-rest[edges[:,0]],axis=1)
+    import json
+    _cal=json.loads((ROOT/"artifacts/p2/phys/icann_calib.json").read_text())
+    _E=abs(_cal["firm"]["E_MPa"])
+    _k=_E*1e6*0.000225/L0
+    _alpha=np.clip(1.0/(_k*dt*dt),0.0,10.0)
     ctrl0=np.array([[sx,y,zc] for sx in (-.011,.011) for zc in (.004,.010,.016) for y in (-.006,0,.006)],np.float32)
     ce=[]
     for side in (-1,1):
@@ -61,7 +66,7 @@ def main():
             for k,(i,j) in enumerate(edges):
                 d=xp[j]-xp[i]; L=np.linalg.norm(d)
                 if L<1e-9: continue
-                corr=(L-L0[k])/L*d*.5; xp[i]+=corr; xp[j]-=corr
+                corr=(L-L0[k])/(1.0+_alpha[k])/L*d*.5; xp[i]+=corr; xp[j]-=corr
             for k,(ci,j) in enumerate(ce):
                 d=xp[j]-ctrl[ci]; L=np.linalg.norm(d)
                 if L<1e-9: continue

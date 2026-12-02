@@ -70,3 +70,17 @@
 - 最终 zmin=0.03428 m，zmax=0.05670 m，提升约 34.3 mm；
 - 3D 平台：http://127.0.0.1:8000/p2_phys/
 - 说明：iCANN 目前是 GNN 特征，尚未把 iCANN 模量写入 XPBD 弹簧标定。
+
+
+## iCANN 弹簧标定（最终）
+
+- `p2_icann_calib.py`：iCANN PK2 单轴压缩，拟合等效切线模量：
+  - silken ≈ 1.51 MPa
+  - firm ≈ 0.80 MPa
+  - extrafirm ≈ 0.83 MPa
+- XPBD 每条边：
+  - k_e = E A / L0
+  - alpha_e = 1/(k_e dt²)
+  - 距离约束按 1/(1+alpha_e) 软化。
+- GNN 输入含 iCANN 力，输出 XPBD 残差；自主闭环。
+- 最终 zmin=0.03353 m，zmax=0.05776 m，提升 ≈ 33.5 mm。

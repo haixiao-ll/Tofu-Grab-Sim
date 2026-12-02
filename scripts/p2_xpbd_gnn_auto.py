@@ -14,6 +14,9 @@ rest=np.asarray(ck["rest"]); edges=ck["edges"]; Hm=np.asarray(ck["Hm"]).reshape(
 z=np.load(ROOT/"artifacts/p2/phys/control_xpbd.npz"); fr=z["frames"]
 m=meshio.read(ROOT/"assets/mujoco/tofu_block_coarse.msh"); tets=np.asarray([c.data for c in m.cells if c.type=="tetra"][0],int)
 n=len(rest); dt=.02; L0=np.linalg.norm(rest[edges[:,1]]-rest[edges[:,0]],axis=1)
+import json
+_cal=json.loads((ROOT/"artifacts/p2/phys/icann_calib.json").read_text()); _E=abs(_cal["firm"]["E_MPa"])
+_alpha=np.clip(1.0/(_E*1e6*0.000225/L0*dt*dt),0.0,10.0)
 ctrl0=np.array([[sx,y,zc] for sx in (-.011,.011) for zc in (.004,.010,.016) for y in (-.006,0,.006)],np.float32)
 ce=[]
 for side in (-1,1):
@@ -32,7 +35,7 @@ def xpbd_step(x,v,c):
  for _ in range(15):
   for k,(i,j) in enumerate(edges):
    d=xp[j]-xp[i]; L=np.linalg.norm(d)
-   if L>1e-9: corr=(L-L0[k])/L*d*.5; xp[i]+=corr; xp[j]-=corr
+   if L>1e-9: corr=(L-L0[k])/(1.0+_alpha[k])/L*d*.5; xp[i]+=corr; xp[j]-=corr
   for k,(ci,j) in enumerate(ce):
    d=xp[j]-c[ci]; L=np.linalg.norm(d)
    if L>1e-9: xp[j]-=(L-crest[k])/L*d*.5
