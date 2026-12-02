@@ -84,3 +84,15 @@
   - 距离约束按 1/(1+alpha_e) 软化。
 - GNN 输入含 iCANN 力，输出 XPBD 残差；自主闭环。
 - 最终 zmin=0.03353 m，zmax=0.05776 m，提升 ≈ 33.5 mm。
+
+
+## 力输入接回 Python 求解器
+
+- `scripts/p2_server.py`：HTTP 服务，POST /simulate。
+- 输入 force：
+  - 1.0 N → ~15 mm
+  - 3.0 N → ~35.9 mm
+  - 5.5 N → ~31.6 mm（破损视觉）
+- 单次 80 帧求解约 1.7–2.7 s。
+- UI：`http://127.0.0.1:8010/p2_phys/`。
+- 力滑条/按钮/WASD 会触发真实 XPBD+iCANN+GNN 求解，返回新 frames。

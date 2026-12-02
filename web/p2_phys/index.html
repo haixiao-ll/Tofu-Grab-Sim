@@ -101,17 +101,35 @@ addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 document.getElementById("play").onclick=e=>{playing=!playing;e.target.textContent=playing?"暂停":"播放";last=0;};
 slider.oninput=e=>{playing=false;document.getElementById("play").textContent="播放";fi=parseFloat(e.target.value);const a=Math.floor(fi),b=Math.min(a+1,frames.length-1);setFrame(a,b,fi-a);};
 const forceInput=document.getElementById("force"), fval=document.getElementById("fval"), status=document.getElementById("status");
-function updateForce(v){force=Math.max(0,Math.min(8,v)); forceInput.value=force; fval.textContent=force.toFixed(1)+" N";
-  if(force<1.0){status.textContent="不足：提不起";status.style.color="#f0a0a0";}
-  else if(force<=3.5){status.textContent="安全提升窗口 1.0–3.5 N";status.style.color="#9fe0a8";}
-  else if(force<=5.0){status.textContent="高力：接近破损";status.style.color="#ffd27a";}
+let busy=false, simTimer=null;
+function statusFor(f){
+  if(f<1.0){status.textContent="不足：提不起";status.style.color="#f0a0a0";}
+  else if(f<=3.5){status.textContent="安全提升窗口 1.0–3.5 N";status.style.color="#9fe0a8";}
+  else if(f<=5.0){status.textContent="高力：接近破损";status.style.color="#ffd27a";}
   else {status.textContent="破损风险 >5.0 N";status.style.color="#ff8888";}
-  const a=Math.floor(fi), b=Math.min(a+1,frames.length-1); if(frames.length) setFrame(a,b,fi-a);}
-forceInput.oninput=e=>updateForce(parseFloat(e.target.value));
-document.getElementById("press").onclick=()=>updateForce(force+0.5);
+}
+async function runSim(){
+  if(busy) return; busy=true; status.textContent="Python 求解中…"; status.style.color="#9cc7ff";
+  try{
+    const r=await fetch("/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({force:force})});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const d=await r.json(); data=d; frames=d.frames;
+    slider.max=frames.length-1;
+    fi=frames.length-1; setFrame(fi,fi,0); slider.value=fi;
+    statusFor(force);
+  }catch(e){ status.textContent="求解服务未启动（端口 8010）"; status.style.color="#ff8888"; }
+  busy=false;
+}
+function setForce(v){
+  force=Math.max(0,Math.min(8,v)); forceInput.value=force; fval.textContent=force.toFixed(1)+" N";
+  statusFor(force);
+  clearTimeout(simTimer); simTimer=setTimeout(runSim,300);
+}
+forceInput.oninput=e=>setForce(parseFloat(e.target.value));
+document.getElementById("press").onclick=()=>setForce(force+0.5);
 document.getElementById("lift").onclick=()=>{if(force>=1.0){playing=false;fi=frames.length-1;setFrame(fi,fi,0);} };
-document.getElementById("reset").onclick=()=>{updateForce(0);playing=false;fi=0;setFrame(0,0,0);};
-addEventListener("keydown",e=>{const k=e.key.toLowerCase(); if(k==="w"){updateForce(force+0.2);e.preventDefault();} if(k==="s"){updateForce(force-0.2);e.preventDefault();} if(k==="a"){playing=false;fi=Math.max(0,fi-1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();} if(k==="d"){playing=false;fi=Math.min(frames.length-1,fi+1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();}});
+document.getElementById("reset").onclick=()=>{setForce(0);playing=false;};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase(); if(k==="w"){setForce(force+0.2);e.preventDefault();} if(k==="s"){setForce(force-0.2);e.preventDefault();} if(k==="a"){playing=false;fi=Math.max(0,fi-1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();} if(k==="d"){playing=false;fi=Math.min(frames.length-1,fi+1);setFrame(Math.floor(fi),Math.min(Math.floor(fi)+1,frames.length-1),fi-Math.floor(fi));e.preventDefault();}});
 </script>
 </body>
 </html>
