@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#fff;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif}
+svg{display:block}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="aBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/>
+    </marker>
+    <marker id="aGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f7d5d"/>
+    </marker>
+    <marker id="aRed" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b34d4d"/>
+    </marker>
+    <filter id="sh" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1b2b3a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1000" fill="#fbfcfe"/>
+  <text x="52" y="56" font-size="34" font-weight="700" fill="#1d3348">前期工作流程：从 108 组数据到可交互豆腐仿真</text>
+  <text x="54" y="92" font-size="18" fill="#627284">P0/P1 数据与材料 → P2 抓取路线探索 → 收敛到 XPBD + iCANN + GNN</text>
+  <line x1="52" y1="110" x2="1548" y2="110" stroke="#dce5ee" stroke-width="2"/>
+
+  <!-- top failed band -->
+  <rect x="40" y="132" width="1520" height="330" rx="22" fill="#f7f8fa" stroke="#dfe4ea" stroke-width="2"/>
+  <text x="66" y="168" font-size="22" font-weight="700" fill="#6b7785">走过的弯路（已删除代码）</text>
+  <text x="66" y="192" font-size="14" fill="#8a96a3">每一步都跑过，但形状/接触/数值不稳定，最终没有保留</text>
+
+  <!-- start box -->
+  <g filter="url(#sh)">
+    <rect x="62" y="228" width="286" height="170" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+  </g>
+  <text x="205" y="270" text-anchor="middle" font-size="21" font-weight="700" fill="#1d3348">P0 / P1</text>
+  <text x="205" y="300" text-anchor="middle" font-size="16" fill="#40566b">108 组 iCANN 数据</text>
+  <text x="205" y="328" text-anchor="middle" font-size="16" fill="#40566b">FEM 复现 + PBR</text>
+  <text x="205" y="360" text-anchor="middle" font-size="14" fill="#7a8794">材料本构是唯一准确来源</text>
+
+  <!-- failed boxes -->
+  <g filter="url(#sh)">
+    <rect x="420" y="220" width="330" height="86" rx="14" fill="#ffffff" stroke="#c9d0d8" stroke-width="2"/>
+    <rect x="420" y="336" width="330" height="86" rx="14" fill="#ffffff" stroke="#c9d0d8" stroke-width="2"/>
+    <rect x="840" y="278" width="330" height="86" rx="14" fill="#ffffff" stroke="#c9d0d8" stroke-width="2"/>
+  </g>
+  <g font-size="18" font-weight="700" fill="#4f5b68">
+    <text x="585" y="254" text-anchor="middle">Fin Ray 指骨 + MuJoCo flex</text>
+    <text x="585" y="370" text-anchor="middle">SOFA / JAX / 隐式 KKT</text>
+    <text x="1005" y="312" text-anchor="middle">纯 GNN 力代理</text>
+  </g>
+  <g font-size="14" fill="#7c8794">
+    <text x="585" y="282" text-anchor="middle">穿透 / 单点接触 / 指骨不弯</text>
+    <text x="585" y="398" text-anchor="middle">Windows 力场失败 / 线搜索不前进</text>
+    <text x="1005" y="340" text-anchor="middle">闭环尖刺 / 节点力量级错</text>
+  </g>
+  <g font-size="40" fill="#b34d4d" font-weight="700">
+    <text x="786" y="272">×</text>
+    <text x="786" y="388">×</text>
+    <text x="1206" y="330">×</text>
+  </g>
+  <g stroke="#b34d4d" stroke-width="2" stroke-dasharray="6 5" fill="none">
+    <path d="M350 300 C380 300 390 264 414 264" marker-end="url(#aRed)"/>
+    <path d="M350 330 C380 330 390 378 414 378" marker-end="url(#aRed)"/>
+    <path d="M350 315 C520 315 640 315 832 315" marker-end="url(#aRed)"/>
+  </g>
+
+  <!-- pivot -->
+  <path d="M350 398 L350 580 L392 580" stroke="#2f7d5d" stroke-width="3" fill="none" marker-end="url(#aGreen)"/>
+  <rect x="232" y="438" width="226" height="54" rx="10" fill="#e9f4ee" stroke="#b9dcc9" stroke-width="1.5"/>
+  <text x="345" y="462" text-anchor="middle" font-size="15" fill="#2f7d5d" font-weight="700">2025-11 转向</text>
+  <text x="345" y="482" text-anchor="middle" font-size="13" fill="#55736c">参考 PhysTwin / SoMA</text>
+
+  <!-- bottom converged band -->
+  <rect x="40" y="492" width="1520" height="440" rx="22" fill="#f1f8f4" stroke="#c9e3d5" stroke-width="2"/>
+  <text x="66" y="530" font-size="22" font-weight="700" fill="#2f7d5d">收敛路线（保留代码）</text>
+  <text x="66" y="554" font-size="14" fill="#6d8a7c">控制点代替夹爪；XPBD 兜住形状；iCANN 提供材料；GNN 只学残差</text>
+
+  <!-- converged boxes -->
+  <g filter="url(#sh)">
+    <rect x="392" y="594" width="252" height="150" rx="16" fill="#ffffff" stroke="#6fb08e" stroke-width="2"/>
+    <rect x="676" y="594" width="252" height="150" rx="16" fill="#ffffff" stroke="#6fb08e" stroke-width="2"/>
+    <rect x="960" y="594" width="252" height="150" rx="16" fill="#ffffff" stroke="#6fb08e" stroke-width="2"/>
+    <rect x="1244" y="594" width="252" height="150" rx="16" fill="#ffffff" stroke="#6fb08e" stroke-width="2"/>
+    <rect x="1244" y="784" width="252" height="102" rx="16" fill="#ffffff" stroke="#2f7d5d" stroke-width="2.5"/>
+  </g>
+  <g font-size="20" font-weight="700" fill="#1d3348">
+    <text x="518" y="636" text-anchor="middle">P2-A 控制点</text>
+    <text x="802" y="636" text-anchor="middle">P2-B XPBD 骨架</text>
+    <text x="1086" y="636" text-anchor="middle">P2-C 材料 + 残差</text>
+    <text x="1370" y="636" text-anchor="middle">P2-D 交互验证</text>
+  </g>
+  <g font-size="15" fill="#40566b">
+    <text x="518" y="674" text-anchor="middle">PhysTwin / SoMA</text>
+    <text x="518" y="700" text-anchor="middle">18 个控制点</text>
+    <text x="518" y="726" text-anchor="middle">15 表面节点/侧</text>
+
+    <text x="802" y="674" text-anchor="middle">距离约束</text>
+    <text x="802" y="700" text-anchor="middle">15 次迭代</text>
+    <text x="802" y="726" text-anchor="middle">形状不崩</text>
+
+    <text x="1086" y="674" text-anchor="middle">iCANN E 标定 k_e</text>
+    <text x="1086" y="700" text-anchor="middle">GNN 输入 f_iCANN</text>
+    <text x="1086" y="726" text-anchor="middle">输出 Δx 残差</text>
+
+    <text x="1370" y="674" text-anchor="middle">自主 rollout</text>
+    <text x="1370" y="700" text-anchor="middle">≈ 35 mm 提升</text>
+    <text x="1370" y="726" text-anchor="middle">2 s / 80 帧</text>
+  </g>
+  <g stroke="#2f7d5d" stroke-width="2.5" fill="none">
+    <line x1="646" y1="670" x2="668" y2="670" marker-end="url(#aGreen)"/>
+    <line x1="930" y1="670" x2="952" y2="670" marker-end="url(#aGreen)"/>
+    <line x1="1214" y1="670" x2="1236" y2="670" marker-end="url(#aGreen)"/>
+    <line x1="1370" y1="748" x2="1370" y2="776" marker-end="url(#aGreen)"/>
+  </g>
+
+  <!-- final box label -->
+  <text x="1370" y="824" text-anchor="middle" font-size="20" font-weight="700" fill="#1d3348">3D 平台</text>
+  <text x="1370" y="850" text-anchor="middle" font-size="14" fill="#40566b">力输入 / 控制点 / 时间轴</text>
+  <text x="1370" y="872" text-anchor="middle" font-size="13" fill="#7a8794">没有夹爪板</text>
+
+  <!-- bottom note -->
+  <text x="66" y="910" font-size="15" fill="#55736c">结论：失败路径不是没用，它们排除了“夹爪接触”和“纯 GNN 直接出力”两条路；最后靠控制点 + XPBD 骨架稳住形状。</text>
+</svg>
+</body></html>

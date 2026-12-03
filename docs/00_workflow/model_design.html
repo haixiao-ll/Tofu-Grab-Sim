@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#fff;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif}
+svg{display:block}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b46a1f"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a8794"/>
+    </marker>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1b2b3a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1000" fill="#fbfcfe"/>
+  <text x="52" y="58" font-size="34" font-weight="700" fill="#1d3348">豆腐抓取仿真模型：iCANN + XPBD + GNN</text>
+  <text x="54" y="94" font-size="18" fill="#627284">离线材料标定 → XPBD 骨架 → GNN 残差 → 力输入 / 3D 平台</text>
+  <line x1="52" y1="112" x2="1548" y2="112" stroke="#dce5ee" stroke-width="2"/>
+
+  <!-- Lane A -->
+  <rect x="42" y="132" width="1516" height="352" rx="22" fill="#f2f7fd" stroke="#d3e2f2" stroke-width="2"/>
+  <text x="70" y="170" font-size="23" font-weight="700" fill="#2f5d8a">A  离线：材料与动力学建模</text>
+  <text x="70" y="196" font-size="15" fill="#71839a">用 iCANN 提供材料刚度，用 GNN 学 XPBD 的残差</text>
+
+  <!-- boxes A -->
+  <g filter="url(#shadow)">
+    <rect x="62" y="224" width="262" height="216" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+    <rect x="352" y="224" width="262" height="216" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+    <rect x="642" y="224" width="262" height="216" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+    <rect x="932" y="224" width="262" height="216" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+    <rect x="1222" y="224" width="262" height="216" rx="16" fill="#ffffff" stroke="#7aa6cf" stroke-width="2"/>
+  </g>
+  <g font-size="21" font-weight="700" fill="#1d3348">
+    <text x="193" y="272" text-anchor="middle">iCANN 本构</text>
+    <text x="483" y="272" text-anchor="middle">等效模量</text>
+    <text x="773" y="272" text-anchor="middle">XPBD 弹簧</text>
+    <text x="1063" y="272" text-anchor="middle">控制 patch</text>
+    <text x="1353" y="272" text-anchor="middle">GNN 残差</text>
+  </g>
+  <g font-size="16" fill="#40566b">
+    <text x="193" y="316" text-anchor="middle">单轴压缩 / PK2</text>
+    <text x="193" y="344" text-anchor="middle">108 组参考</text>
+    <text x="193" y="386" text-anchor="middle">材料：silken / firm</text>
+    <text x="193" y="412" text-anchor="middle">/ extrafirm</text>
+
+    <text x="483" y="316" text-anchor="middle">E_firm ≈ 0.80 MPa</text>
+    <text x="483" y="344" text-anchor="middle">silken 1.51 MPa</text>
+    <text x="483" y="372" text-anchor="middle">extrafirm 0.83 MPa</text>
+    <text x="483" y="410" text-anchor="middle">边刚度初值</text>
+
+    <text x="773" y="316" text-anchor="middle">k_e = E·A / L0</text>
+    <text x="773" y="344" text-anchor="middle">α_e = 1 / (k_e Δt²)</text>
+    <text x="773" y="386" text-anchor="middle">22–30 条边/点</text>
+    <text x="773" y="412" text-anchor="middle">15 次迭代</text>
+
+    <text x="1063" y="316" text-anchor="middle">左右各 3×3 = 18</text>
+    <text x="1063" y="344" text-anchor="middle">每侧 15 个表面节点</text>
+    <text x="1063" y="386" text-anchor="middle">控制点 → 拉 / 压 / 提</text>
+    <text x="1063" y="412" text-anchor="middle">没有夹爪板</text>
+
+    <text x="1353" y="316" text-anchor="middle">MeshGraphNet 4 层</text>
+    <text x="1353" y="344" text-anchor="middle">输入：x, v, ctrl, f_iCANN</text>
+    <text x="1353" y="372" text-anchor="middle">输出：Δx 残差</text>
+    <text x="1353" y="410" text-anchor="middle">不直接回归 m·a</text>
+  </g>
+  <!-- arrows A -->
+  <g stroke="#2f5d8a" stroke-width="2.5" fill="none">
+    <line x1="326" y1="332" x2="348" y2="332" marker-end="url(#arrowBlue)"/>
+    <line x1="616" y1="332" x2="638" y2="332" marker-end="url(#arrowBlue)"/>
+    <line x1="906" y1="332" x2="928" y2="332" marker-end="url(#arrowBlue)"/>
+    <line x1="1196" y1="332" x2="1218" y2="332" marker-end="url(#arrowBlue)"/>
+  </g>
+
+  <!-- Lane B -->
+  <rect x="42" y="548" width="1516" height="302" rx="22" fill="#fff7ed" stroke="#f1d2ad" stroke-width="2"/>
+  <text x="70" y="586" font-size="23" font-weight="700" fill="#a85f18">B  在线：力输入、求解与渲染</text>
+  <text x="70" y="612" font-size="15" fill="#9b7a57">浏览器只发力，Python 真正跑 XPBD + GNN</text>
+
+  <g filter="url(#shadow)">
+    <rect x="62" y="638" width="262" height="172" rx="16" fill="#ffffff" stroke="#dfa563" stroke-width="2"/>
+    <rect x="352" y="638" width="262" height="172" rx="16" fill="#ffffff" stroke="#dfa563" stroke-width="2"/>
+    <rect x="642" y="638" width="262" height="172" rx="16" fill="#ffffff" stroke="#dfa563" stroke-width="2"/>
+    <rect x="932" y="638" width="262" height="172" rx="16" fill="#ffffff" stroke="#dfa563" stroke-width="2"/>
+    <rect x="1222" y="638" width="262" height="172" rx="16" fill="#ffffff" stroke="#dfa563" stroke-width="2"/>
+  </g>
+  <g font-size="21" font-weight="700" fill="#3b2a18">
+    <text x="193" y="680" text-anchor="middle">力输入</text>
+    <text x="483" y="680" text-anchor="middle">Python 求解器</text>
+    <text x="773" y="680" text-anchor="middle">安全窗口</text>
+    <text x="1063" y="680" text-anchor="middle">3D 平台</text>
+    <text x="1353" y="680" text-anchor="middle">当前结果</text>
+  </g>
+  <g font-size="16" fill="#5b4a36">
+    <text x="193" y="720" text-anchor="middle">滑块 / WASD</text>
+    <text x="193" y="748" text-anchor="middle">0–8 N</text>
+    <text x="193" y="784" text-anchor="middle">POST /simulate</text>
+
+    <text x="483" y="720" text-anchor="middle">XPBD + GNN 残差</text>
+    <text x="483" y="748" text-anchor="middle">80 帧 ≈ 2 s</text>
+    <text x="483" y="784" text-anchor="middle">自主闭环</text>
+
+    <text x="773" y="720" text-anchor="middle">1.0–3.5 N 可提升</text>
+    <text x="773" y="748" text-anchor="middle">&gt;5 N 破损色</text>
+    <text x="773" y="784" text-anchor="middle">1 N ≈ 15 mm</text>
+
+    <text x="1063" y="720" text-anchor="middle">Three.js</text>
+    <text x="1063" y="748" text-anchor="middle">控制点 / 时间轴</text>
+    <text x="1063" y="784" text-anchor="middle">旋转 / 缩放</text>
+
+    <text x="1353" y="720" text-anchor="middle">≈ 35 mm 提升</text>
+    <text x="1353" y="748" text-anchor="middle">无夹爪板</text>
+    <text x="1353" y="784" text-anchor="middle">局部形变可见</text>
+  </g>
+  <g stroke="#a85f18" stroke-width="2.5" fill="none">
+    <line x1="326" y1="724" x2="348" y2="724" marker-end="url(#arrowOrange)"/>
+    <line x1="616" y1="724" x2="638" y2="724" marker-end="url(#arrowOrange)"/>
+    <line x1="906" y1="724" x2="928" y2="724" marker-end="url(#arrowOrange)"/>
+    <line x1="1196" y1="724" x2="1218" y2="724" marker-end="url(#arrowOrange)"/>
+  </g>
+
+  <!-- vertical relation -->
+  <path d="M773 444 L773 630" stroke="#7a8794" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrowGray)"/>
+  <text x="792" y="536" font-size="14" fill="#7a8794">GNN 残差 + XPBD 状态</text>
+
+  <!-- bottom note -->
+  <rect x="62" y="884" width="1478" height="72" rx="12" fill="#eef4f2" stroke="#c9ddd7" stroke-width="1.5"/>
+  <text x="86" y="916" font-size="17" fill="#2c4b44">设计要点：iCANN 不上来就进 m·a；它提供材料刚度（XPBD）和节点特征（GNN）。GNN 只学 XPBD 的残差，形状由骨架兜底。</text>
+  <text x="86" y="942" font-size="15" fill="#55736c">力输入已接回 Python：/simulate → 80 帧轨迹 → Three.js 更新，不是前端假变形。</text>
+</svg>
+</body></html>
