@@ -118,10 +118,9 @@ $$
 于是每一步的更新写成：
 
 $$
-\mathbf{x}_{t+1}
-=
-\mathrm{XPBD}\left(\mathbf{x}_t,\mathbf{v}_t,\mathbf{c}_t\right)+
-\Delta \mathbf{x}_t .
+\mathbf{x}_{t+1} =
+\mathrm{XPBD}\left(\mathbf{x}_t,\mathbf{v}_t,\mathbf{c}_t\right)
++\Delta \mathbf{x}_t .
 $$
 
 读法很朴素：XPBD 先给出一个形状正确的基线，GNN 再补它没算准的接触和局部挤压。
