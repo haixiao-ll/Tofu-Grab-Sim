@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 This project is a research demo. The MIT license in `LICENSE` applies only to
-original code and documentation authored for Tofu-Sim P2.
+original code and documentation authored for Tofu Grab-Sim.
 
 ## 1. iCANN paper, data, code, and weights
 

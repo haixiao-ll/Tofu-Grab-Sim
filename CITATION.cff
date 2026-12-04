@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this project, please cite the software and the iCANN paper/data."
-title: "Tofu-Sim P2: iCANN + XPBD + GNN for tofu grasping simulation"
+title: "Tofu Grab-Sim: iCANN + XPBD + GNN for tofu grasping simulation"
 version: "0.2.0-p2"
 date-released: "2026-12-04"
 authors:
-  - name: "Tofu-Sim contributors"
+  - name: "Tofu Grab-Sim contributors"
 license: MIT
 repository-code: "https://github.com/<your-user>/<your-repo>"
 keywords:

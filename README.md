@@ -1,4 +1,4 @@
-# Tofu-Sim 
+# Tofu Grab-Sim
 
 **豆腐抓取仿真：iCANN 材料 + XPBD 骨架 + GNN 残差 + 交互式 3D 平台**
 
@@ -14,6 +14,8 @@
 *模型设计：iCANN 定材料，XPBD 定形状，GNN 补残差，Python 做求解，Three.js 做交互。*
 
 ---
+
+> 命名说明：显示名是 **Tofu Grab-Sim**；Python 包目录保留 `tofu_sim`，避免破坏已有导入。
 
 ## 1. 这是什么
 
@@ -120,7 +122,7 @@ Three.js 更新豆腐/控制点
 
 ```bash
 git clone <your-repo-url>
-cd Tofu-Sim
+cd "Tofu Grab-Sim"
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -236,7 +238,7 @@ assets/mujoco/          豆腐 tet 网格
 artifacts/p2/phys/      最终模型、标定、轨迹、静帧
 docs/                   设计、数据卡、验收、复盘、法律
 scripts/                P2 最终脚本
-src/tofu_sim/           iCANN / FEM / 工具库
+src/tofu_sim/           Python 包（保留 tofu_sim 包名）
 web/p2_phys/            Three.js 平台
 ```
 
@@ -304,12 +306,12 @@ web/p2_phys/            Three.js 平台
 
 ## 10. 引用
 
-如果使用本项目，请至少引用 **Tofu-Sim P2** 和 **iCANN**；如果参考了控制点或 GNN 设计，也请引用 PhysTwin / SoMA。
+如果使用本项目，请至少引用 **Tofu Grab-Sim** 和 **iCANN**；如果参考了控制点或 GNN 设计，也请引用 PhysTwin / SoMA。
 
 ```bibtex
-@software{tofu_sim_p2_2026,
-  title  = {Tofu-Sim P2: iCANN + XPBD + GNN for tofu grasping simulation},
-  author = {Tofu-Sim contributors},
+@software{tofu_grab_sim_2026,
+  title  = {Tofu Grab-Sim: iCANN + XPBD + GNN for tofu grasping simulation},
+  author = {Tofu Grab-Sim contributors},
   year   = {2026},
   note   = {P2 final release}
 }

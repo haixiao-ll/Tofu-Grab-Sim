@@ -143,7 +143,7 @@ flowchart TB
 | Q1 | 机械臂/夹爪型号？ | Franka Panda + Robotiq 2F-85；没有模型则先用简化 6-DOF + 平行夹爪 |
 | Q2 | 豆腐几何与场景？ | 圆柱 φ8×10（标定）+ 方块 30×30×20（抓取）双场景 |
 | Q3 | 学习路线？ | 神经代理加速 + 阻抗/MPC 保底 + 残差 RL 提升；不直接端到端 RL |
-| Q4 | 依赖安装？ | 允许把 PyTorch/SciPy/Matplotlib 装进 `Tofu-Sim`（需要一次提权），或装到项目内 `.pkgs` |
+| Q4 | 依赖安装？ | 允许把 PyTorch/SciPy/Matplotlib 装进 `Tofu Grab-Sim`（需要一次提权），或装到项目内 `.pkgs` |
 | Q5 | 论文模型使用深度？ | 提取论文参数 + NumPy/PyTorch 重实现前向 + 标定；不重训 JAX iCANN（除非 G1 不达标） |
 
 ## 6. 如何编辑这张图

@@ -119,7 +119,7 @@ def draw_header(c: Canvas):
     c.text(
         40,
         84,
-        "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu-Sim / MuJoCo 4.0.1 ｜ "
+        "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu Grab-Sim / MuJoCo 4.0.1 ｜ "
         "已按 Q1–Q5 更新：Panda + Fin Ray 主夹爪；双场景；GNN + MPC/残差 RL",
         12.2,
         MUTED,

@@ -185,7 +185,7 @@ Fin Ray 效应夹爪的指骨在接触物体时被动弯曲，形成包络，天
 ## 6. 工程质量基线（P0 就建，不最后补）
 
 ```text
-tofu-sim/
+tofu-grab-sim/
 ├─ README.md / LICENSE / CHANGELOG.md
 ├─ pyproject.toml / requirements/ / environment.yml
 ├─ configs/                 # YAML：材料、场景、控制器、训练
@@ -226,7 +226,7 @@ tofu-sim/
 | Q1 | Panda 已确认；主夹爪建议 Fin Ray 柔性二指（待确认），Hand-E 对照，2F-85 只作刚性 baseline |
 | Q2 | 双场景：φ8×10 圆柱（标定）+ 30×30×20 方块（抓取） |
 | Q3 | GNN 代理加速；先 MPC，后加自研残差 RL |
-| Q4 | 允许安装 PyTorch/SciPy/Matplotlib 到 `Tofu-Sim` |
+| Q4 | 允许安装 PyTorch/SciPy/Matplotlib 到 `Tofu Grab-Sim` |
 | Q5 | 提取论文参数 + NumPy/PyTorch 重实现前向 + MuJoCo 标定；不重训 JAX |
 
 ## 8. P0 开始前需要确认

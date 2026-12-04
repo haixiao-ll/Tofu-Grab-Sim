@@ -5,7 +5,7 @@
 ## D001 仿真平台：MuJoCo
 
 - 状态：已确认
-- 决策：MuJoCo 4.0.1 + `Tofu-Sim` 环境；不把 Isaac/Warp 作为主平台。
+- 决策：MuJoCo 4.0.1 + `Tofu Grab-Sim` 环境；不把 Isaac/Warp 作为主平台。
 - 理由：刚体/接触/机械臂成熟；flex 可做软体；与 Panda 模型、控制代码耦合简单；用户环境已装好。
 - 代价：flex 不表达孔隙弹性；需要等效标定/自研 passive force 备选。
 
@@ -41,7 +41,7 @@
 ## D006 依赖安装
 
 - 状态：已执行
-- 决策：在 `Tofu-Sim` 安装 pandas/scipy/matplotlib/pyyaml/pytest/pyarrow/tqdm/rich/pydantic；PyTorch 等到 P4 再装。
+- 决策：在 `Tofu Grab-Sim` 安装 pandas/scipy/matplotlib/pyyaml/pytest/pyarrow/tqdm/rich/pydantic；PyTorch 等到 P4 再装。
 - 理由：P0 数据审计需要；避免一次装太多。
 
 ## D007 数据符号与单位

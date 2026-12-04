@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tofu-sim"
+name = "tofu-grab-sim"
 version = "0.2.0"
 description = "MuJoCo simulation and learning for robotic tofu grasping"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-authors = [{ name = "Tofu-Sim contributors" }]
+authors = [{ name = "Tofu Grab-Sim contributors" }]
 dependencies = [
   "numpy>=2.0",
   "scipy>=1.14",

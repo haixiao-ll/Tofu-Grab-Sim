@@ -7,7 +7,7 @@
         <mxCell id="title" value="&lt;b&gt;豆腐抓取 MuJoCo 仿真 · 技术路线&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=26;fontColor=#0F172A;" parent="1" vertex="1">
           <mxGeometry x="40" y="22" width="620" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu-Sim / MuJoCo 4.0.1 ｜ 目标：三类豆腐力控夹取与闭环重跑" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#475569;" parent="1" vertex="1">
+        <mxCell id="subtitle" value="依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu Grab-Sim / MuJoCo 4.0.1 ｜ 目标：三类豆腐力控夹取与闭环重跑" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#475569;" parent="1" vertex="1">
           <mxGeometry x="40" y="66" width="1100" height="24" as="geometry" />
         </mxCell>
         <mxCell id="in0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E2E8F0;strokeWidth=1;" parent="1" vertex="1">
@@ -349,7 +349,7 @@
         <mxCell id="qbox" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E2E8F0;" parent="1" vertex="1">
           <mxGeometry x="940" y="1284" width="860" height="182" as="geometry" />
         </mxCell>
-        <mxCell id="qtext" value="&lt;b&gt;&lt;font color=&#39;#4338CA&#39;&gt;待你确认&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Q1 机械臂/夹爪：Panda + 2F-85？&lt;br&gt;Q2 豆腐几何：圆柱 + 方块双场景？&lt;br&gt;Q3 学习路线：代理加速 + MPC/残差 RL？&lt;br&gt;Q4 依赖：允许安装 PyTorch 到 Tofu-Sim？&lt;br&gt;Q5 论文模型：提取参数重实现，还是重训 iCANN？" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontColor=#475569;" parent="1" vertex="1">
+        <mxCell id="qtext" value="&lt;b&gt;&lt;font color=&#39;#4338CA&#39;&gt;待你确认&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Q1 机械臂/夹爪：Panda + 2F-85？&lt;br&gt;Q2 豆腐几何：圆柱 + 方块双场景？&lt;br&gt;Q3 学习路线：代理加速 + MPC/残差 RL？&lt;br&gt;Q4 依赖：允许安装 PyTorch 到 Tofu Grab-Sim？&lt;br&gt;Q5 论文模型：提取参数重实现，还是重训 iCANN？" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontColor=#475569;" parent="1" vertex="1">
           <mxGeometry x="960" y="1298" width="824" height="150" as="geometry" />
         </mxCell>
       </root>

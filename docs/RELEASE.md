@@ -66,7 +66,7 @@ http://127.0.0.1:8010/p2_phys/
 
 1. 打开 PyCharm 2025，打开项目根目录：
    ```text
-   E:\pycharm-workspase\Tofu-Sim
+   项目根目录（包含 pyproject.toml）
    ```
 2. `Git` 工具窗 → `Commit`：
    - 勾选本次 README、docs、legal、release 文件；
@@ -92,8 +92,8 @@ http://127.0.0.1:8010/p2_phys/
 6. GitHub 网页：
    - `Releases` → `Draft a new release`；
    - choose tag `v0.2.0-p2`；
-   - title：`Tofu-Sim P2 Final`；
-   - 上传 `dist/tofu-sim-p2-v0.2.0.zip`；
+   - title：`Tofu Grab-Sim Final`；
+   - 上传 `dist/tofu-grab-sim-p2-v0.2.0.zip`；
    - 发布。
 
 > 如果 PyCharm 提示“non-fast-forward”，先在 PyCharm 里 `Pull`，再 Push；不要强推。
@@ -101,7 +101,7 @@ http://127.0.0.1:8010/p2_phys/
 ## 4. Release Notes 草稿
 
 ```markdown
-# Tofu-Sim P2 Final
+# Tofu Grab-Sim Final
 
 iCANN material + XPBD skeleton + GNN residual + interactive 3D platform.
 
@@ -133,7 +133,7 @@ Code MIT; generated artifacts CC-BY-4.0; upstream data/weights not redistributed
 生成发布包：
 
 ```bash
-git archive --format=zip --output=dist/tofu-sim-p2-v0.2.0.zip HEAD
+git archive --format=zip --output=dist/tofu-grab-sim-p2-v0.2.0.zip HEAD
 ```
 
 如果 `dist/` 不存在：

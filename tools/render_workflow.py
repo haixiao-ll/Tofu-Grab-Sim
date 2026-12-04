@@ -218,7 +218,7 @@ def svg_document() -> str:
         text(
             40,
             84,
-            "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu-Sim / MuJoCo 4.0.1 ｜ "
+            "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu Grab-Sim / MuJoCo 4.0.1 ｜ "
             "按 Q1–Q5 更新：Panda + Fin Ray 主夹爪（待确认）；双场景；GNN + MPC/残差 RL",
             12.2,
             MUTED,
@@ -447,7 +447,7 @@ def drawio_document() -> str:
     vertex("title", "<b>豆腐抓取 MuJoCo 仿真 · 技术路线</b>", 40, 22, 620, 44,
            "text;html=1;align=left;verticalAlign=middle;fontSize=26;fontColor=#0F172A;")
     vertex("subtitle",
-           "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu-Sim / MuJoCo 4.0.1 ｜ "
+           "依据 Boes et al., JMPS 2026 + Zenodo 16993236 ｜ Tofu Grab-Sim / MuJoCo 4.0.1 ｜ "
            "目标：三类豆腐力控夹取与闭环重跑",
            40, 66, 1100, 24,
            "text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#475569;")
