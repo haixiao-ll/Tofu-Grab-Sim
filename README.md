@@ -265,12 +265,6 @@ web/p2_phys/            Three.js 平台
    - 程序化 Gaussian splats + 三角网格；
    - 没有多视角相机、位姿、训练式 3DGS。
 
-6. **没有机械臂/夹爪**
-   - 控制点是抽象抓取；
-   - 不是 Panda/Hand-E/Fin Ray 接触。
-
-7. **没有 P3–P5**
-   - 不包含闭环策略、MPC、真实机器人迁移。
 
 ## 8. 公开资源与引用
 
@@ -285,9 +279,10 @@ web/p2_phys/            Three.js 平台
 
 ### 参考工作
 
-- PhysTwin：弹簧-质点 + 控制点思路；
-- SoMA：MeshGraphNet 两阶段动力学思路；
-- 本项目**没有复制**上述项目代码。
+- **PhysTwin**：弹簧-质点 + 控制点拖拽。参考其“控制点不进入夹爪碰撞求解”的思路。
+- **SoMA**：MeshGraphNet + 两阶段动力学。参考其节点/边特征与残差式建模。
+- 本项目**没有复制** PhysTwin / SoMA 的源代码；只参考了论文和公开设计。
+- 如果你在研究中使用它们，请按各自 README 的 Citation 部分引用（BibTeX 见第 10 节）。
 
 ### 第三方
 
@@ -309,12 +304,38 @@ web/p2_phys/            Three.js 平台
 
 ## 10. 引用
 
+如果使用本项目，请至少引用 **Tofu-Sim P2** 和 **iCANN**；如果参考了控制点或 GNN 设计，也请引用 PhysTwin / SoMA。
+
 ```bibtex
 @software{tofu_sim_p2_2026,
   title  = {Tofu-Sim P2: iCANN + XPBD + GNN for tofu grasping simulation},
   author = {Tofu-Sim contributors},
   year   = {2026},
   note   = {P2 final release}
+}
+
+@article{boes2026mechanics,
+  title   = {The mechanics and physics of tofu},
+  author  = {Boes, Birte and Simon, Jaan-Willem and Holthusen, Hagen and Kuhl, Ellen},
+  journal = {Journal of the Mechanics and Physics of Solids},
+  volume  = {213},
+  pages   = {106632},
+  year    = {2026},
+  doi     = {10.1016/j.jmps.2026.106632}
+}
+
+@article{jiang2025phystwin,
+  title   = {PhysTwin: Physics-Informed Reconstruction and Simulation of Deformable Objects from Videos},
+  author  = {Jiang, Hanxiao and Hsu, Hao-Yu and Zhang, Kaifeng and Yu, Hsin-Ni and Wang, Shenlong and Li, Yunzhu},
+  journal = {arXiv preprint arXiv:2503.17973},
+  year    = {2025}
+}
+
+@article{huang2026soma,
+  title   = {SoMA: A Real-to-Sim Neural Simulator for Robotic Soft-body Manipulation},
+  author  = {Huang, Mu and Wang, Hui and Ren, Kerui and Xu, Linning and Zhou, Yunsong and Yu, Mulin and Dai, Bo and Pang, Jiangmiao},
+  journal = {arXiv preprint arXiv:2602.02402},
+  year    = {2026}
 }
 ```
 

@@ -44,12 +44,61 @@ projects for details.
 
 ## 5. Design references (no code copied)
 
-- **PhysTwin**: spring-mass object points + control points.
-- **SoMA**: MeshGraphNet-style two-stage dynamics and Gaussian-splat rendering.
-- **iCANN**: constitutive model and experimental data.
+### iCANN
 
-These works informed the design. No source code from PhysTwin or SoMA is
-included in this repository.
+- The constitutive model and experimental data are from the iCANN paper and
+  Zenodo record listed in section 1.
+- The reference `model_training` code is downloaded by the user, not vendored.
+- License: CC-BY-4.0 for the published data/code record.
+
+### PhysTwin
+
+- Paper: H. Jiang, H.-Y. Hsu, K. Zhang, H.-N. Yu, S. Wang, Y. Li.
+  *PhysTwin: Physics-Informed Reconstruction and Simulation of Deformable
+  Objects from Videos.* arXiv:2503.17973, 2025.
+- Reference project: PhysTwin (public repository; paper cited above).
+- License: MIT (upstream repository).
+- This project uses the **idea** of spring-mass points + control points, but
+  does not copy PhysTwin source code.
+
+If you use this design, please cite:
+
+```bibtex
+@article{jiang2025phystwin,
+  title   = {PhysTwin: Physics-Informed Reconstruction and Simulation of Deformable Objects from Videos},
+  author  = {Jiang, Hanxiao and Hsu, Hao-Yu and Zhang, Kaifeng and Yu, Hsin-Ni and Wang, Shenlong and Li, Yunzhu},
+  journal = {arXiv preprint arXiv:2503.17973},
+  year    = {2025}
+}
+```
+
+### SoMA
+
+- Paper: M. Huang, H. Wang, K. Ren, L. Xu, Y. Zhou, M. Yu, B. Dai, J. Pang.
+  *SoMA: A Real-to-Sim Neural Simulator for Robotic Soft-body Manipulation.*
+  arXiv:2602.02402, 2026.
+- Reference repository: <https://github.com/Wrioste/SoMA>
+- License: MIT (upstream repository).
+- This project uses the **idea** of MeshGraphNet-style two-stage dynamics and
+  Gaussian-splat rendering, but does not copy SoMA source code.
+
+If you use this design, please cite:
+
+```bibtex
+@article{huang2026soma,
+  title   = {SoMA: A Real-to-Sim Neural Simulator for Robotic Soft-body Manipulation},
+  author  = {Huang, Mu and Wang, Hui and Ren, Kerui and Xu, Linning and Zhou, Yunsong and Yu, Mulin and Dai, Bo and Pang, Jiangmiao},
+  journal = {arXiv preprint arXiv:2602.02402},
+  year    = {2026}
+}
+```
+
+### What is not copied
+
+No source code from PhysTwin or SoMA is included in this repository.
+Only the published ideas (control points, MeshGraphNet features, residual
+modeling) are referenced. If you reuse their code, follow their MIT license
+and citation requirements.
 
 ## 6. Generated artifacts
 

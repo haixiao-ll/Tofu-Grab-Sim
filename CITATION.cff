@@ -35,3 +35,41 @@ references:
     title: "iCANN tofu dataset and reference code"
     doi: "10.5281/zenodo.16993236"
     year: 2026
+  - type: article
+    title: "PhysTwin: Physics-Informed Reconstruction and Simulation of Deformable Objects from Videos"
+    authors:
+      - family-names: Jiang
+        given-names: Hanxiao
+      - family-names: Hsu
+        given-names: Hao-Yu
+      - family-names: Zhang
+        given-names: Kaifeng
+      - family-names: Yu
+        given-names: Hsin-Ni
+      - family-names: Wang
+        given-names: Shenlong
+      - family-names: Li
+        given-names: Yunzhu
+    year: 2025
+    url: "https://arxiv.org/abs/2503.17973"
+  - type: article
+    title: "SoMA: A Real-to-Sim Neural Simulator for Robotic Soft-body Manipulation"
+    authors:
+      - family-names: Huang
+        given-names: Mu
+      - family-names: Wang
+        given-names: Hui
+      - family-names: Ren
+        given-names: Kerui
+      - family-names: Xu
+        given-names: Linning
+      - family-names: Zhou
+        given-names: Yunsong
+      - family-names: Yu
+        given-names: Mulin
+      - family-names: Dai
+        given-names: Bo
+      - family-names: Pang
+        given-names: Jiangmiao
+    year: 2026
+    url: "https://arxiv.org/abs/2602.02402"
