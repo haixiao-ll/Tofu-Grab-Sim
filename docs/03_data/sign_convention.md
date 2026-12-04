@@ -5,7 +5,7 @@
 > **最终决定（2026-11-27）：B —— 内部统一压缩为负。** 代码已按此实现。
 
 <p align="center">
-  <img src="d2_sign_evidence.png" alt="论文符号证据（页 4 / 页 16 截取）">
+  <img src="d2_sign_evidence.png" width="360" alt="论文符号证据（页 4 / 页 16 截取）">
 </p>
 
 ## 1. 论文里的位置

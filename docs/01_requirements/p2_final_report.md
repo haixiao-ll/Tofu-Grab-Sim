@@ -30,13 +30,13 @@ iCANN 材料标定
 最终静帧：
 
 <p align="center">
-  <img src="../../artifacts/p2/phys/mgn_final.png" alt="final">
+  <img src="../../artifacts/p2/phys/mgn_final.png" width="560" alt="final">
 </p>
 
 模型设计图：
 
 <p align="center">
-  <img src="../00_workflow/model_design.png" alt="model design">
+  <img src="../00_workflow/model_design.png" width="720" alt="model design">
 </p>
 
 ## 2. 三个模块的职责
