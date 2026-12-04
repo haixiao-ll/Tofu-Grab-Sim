@@ -7,7 +7,7 @@
 生成时间（UTC）：2026-11-27T08:52:41.649429+00:00
 
 | tofu | run | arrays | npz |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | extrafirm | extrafirm_1 | 42 | `artifacts/p0/weights/extrafirm__extrafirm_1.npz` |
 | extrafirm | extrafirm_2 | 42 | `artifacts/p0/weights/extrafirm__extrafirm_2.npz` |
 | firm | firm_1 | 42 | `artifacts/p0/weights/firm__firm_1.npz` |
@@ -21,7 +21,7 @@
 完整标量见 `artifacts/p0/weights/weights_summary.json`。
 
 | tofu/run | 关键标量 | 值 |
-|---|---|---|
+|:---:|:---:|:---:|
 | extrafirm/extrafirm_1 | `CANN.CANN_Psi.param_vol_1` | 1.89668 |
 | extrafirm/extrafirm_1 | `CANN.CANN_Psi.param_vol_2` | 0 |
 | extrafirm/extrafirm_1 | `iCANN.iCANNve_Psi.param_vol_1` | 1.40133 |

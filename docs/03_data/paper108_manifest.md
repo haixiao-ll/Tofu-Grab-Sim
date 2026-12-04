@@ -11,7 +11,7 @@
 ## 计数
 
 | tofu | split | condition | n |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | extrafirm | test | test | 10 |
 | extrafirm | train | rate20 | 9 |
 | extrafirm | train | rate40 | 8 |
@@ -28,7 +28,7 @@
 ## 未使用的 15 条
 
 | tofu | split | condition | specimen |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | extrafirm | train | rate20 | conf-compr_extrafirm_train_20pc_10 |
 | extrafirm | train | rate40 | conf-compr_extrafirm_train_40pc_10 |
 | extrafirm | train | rate40 | conf-compr_extrafirm_train_40pc_9 |

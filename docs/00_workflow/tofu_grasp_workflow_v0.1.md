@@ -92,7 +92,7 @@ flowchart TB
 ## 2. 阶段、产出与门禁
 
 | 阶段 | 核心问题 | 主要工作 | 关键产出 | 门禁 |
-| --- | --- | --- | --- | --- |
+|:---:|:---:|:---:|:---:|:---:|
 | **P0 基线与数据** | 论文到底给了什么？数据能否复现？ | 108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test | `data_card.md`、`params.json`、数据字典 | G0：参数与论文一致、曲线可重绘 |
 | **P1 本构 → MuJoCo** | 论文的 ψ_eq/ψ_neq/φ 如何变成 MuJoCo 参数？ | 本构前向 + 数值切线；等效 E(rate)/阻尼/摩擦/失效；圆柱与方块 tet 网格；flex 标定 | `tofu_params.yaml`、标定报告、三条校验曲线 | G1：R²≥0.80，峰值力误差≤15% |
 | **P2 豆腐夹取 ①** | 三类豆腐在什么力下会滑、会破？ | 平行夹爪；位移/力斜坡/恒力；夹持力×速度×位置×摩擦扫描；失效判据 | `grasp_dataset`、安全力窗口图 | G2：三类豆腐各有可复现安全窗口 |
@@ -139,7 +139,7 @@ flowchart TB
 ## 5. 待确认（Q1–Q5）
 
 | 编号 | 问题 | 默认建议 |
-| --- | --- | --- |
+|:---:|:---:|:---:|
 | Q1 | 机械臂/夹爪型号？ | Franka Panda + Robotiq 2F-85；没有模型则先用简化 6-DOF + 平行夹爪 |
 | Q2 | 豆腐几何与场景？ | 圆柱 φ8×10（标定）+ 方块 30×30×20（抓取）双场景 |
 | Q3 | 学习路线？ | 神经代理加速 + 阻抗/MPC 保底 + 残差 RL 提升；不直接端到端 RL |
@@ -149,7 +149,7 @@ flowchart TB
 ## 6. 如何编辑这张图
 
 | 文件 | 用途 | 编辑方式 |
-| --- | --- | --- |
+|:---:|:---:|:---:|
 | `tofu_grasp_workflow_v0.1.drawio` | 可视化拖拽编辑 | draw.io / diagrams.net / VS Code Draw.io Integration |
 | `tofu_grasp_workflow_v0.1.md` | 文字版（本文件） | 直接改 Mermaid 代码；GitHub、Typora、VS Code 预览 |
 | `tofu_grasp_workflow_v0.1.svg` | 矢量预览/插入文档 | Inkscape / Illustrator / 浏览器 |

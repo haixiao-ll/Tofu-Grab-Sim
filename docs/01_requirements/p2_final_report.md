@@ -29,16 +29,20 @@ iCANN 材料标定
 
 最终静帧：
 
-![final](../../artifacts/p2/phys/mgn_final.png)
+<p align="center">
+  <img src="../../artifacts/p2/phys/mgn_final.png" alt="final">
+</p>
 
 模型设计图：
 
-![model design](../00_workflow/model_design.png)
+<p align="center">
+  <img src="../00_workflow/model_design.png" alt="model design">
+</p>
 
 ## 2. 三个模块的职责
 
 | 模块 | 职责 | 不负责 |
-|---|---|---|
+|:---:|:---:|:---:|
 | iCANN | 材料本构、等效模量、`f_iCANN` 特征 | 接触、整体加速度 |
 | XPBD | 形状骨架、控制点约束、基线轨迹 | 精确局部接触 |
 | GNN | 相对 XPBD 的残差 `Δx` | 直接输出力/替代 XPBD |
@@ -52,7 +56,7 @@ x_{t+1} = XPBD(x_t) + GNN_residual
 ## 3. 验收数据
 
 | 项目 | 结果 |
-|---|---|
+|:---:|:---:|
 | `zmin` | ≈ 0.0335 m |
 | `zmax` | ≈ 0.0560 m |
 | 提升 | ≈ 35 mm |

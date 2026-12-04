@@ -44,7 +44,7 @@ python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20
 ```
 
 | tofu | C11/C22 | C33 | S33 | ncon | top penetration |
-|---|---:|---:|---:|---:|---:|
+|:---:|:---:|:---:|:---:|:---:|:---:|
 | silken | 1.000000 | 0.4900 | -3.76 kPa | 245 | 5.7e-12 m |
 | firm | 1.000000 | 0.4900 | -25.53 kPa | 245 | 5.7e-12 m |
 | extrafirm | 1.000000 | 0.4900 | -31.15 kPa | 245 | 5.7e-12 m |

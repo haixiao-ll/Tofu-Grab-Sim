@@ -8,7 +8,7 @@
 ## 日志字段
 
 | 字段 | 含义 |
-|---|---|
+|:---:|:---:|
 | `event=residual` | 一次残差计算：`inc,it,tag,ncon,rmax,cfmax,fmax,finite` |
 | `event=accepted` | 该增量线搜索是否接受、残差 |
 | `event=state` | `C` 对角、`S33`、`it`、`finite` |

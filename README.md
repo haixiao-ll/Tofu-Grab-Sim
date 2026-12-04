@@ -9,7 +9,9 @@
 > - 当前 demo 为 firm 豆腐方块，提升约 **35 mm**；
 > - P3–P5 不再开发；P2 作为最终发布版本。
 
-![模型设计图](docs/00_workflow/model_design.png)
+<p align="center">
+  <img src="docs/00_workflow/model_design.png" alt="模型设计图">
+</p>
 
 *模型设计：iCANN 定材料，XPBD 定形状，GNN 补残差，Python 做求解，Three.js 做交互。*
 
@@ -33,7 +35,7 @@
 ### 2.1 离线：材料与动力学建模
 
 | 模块 | 输入 | 输出 | 角色 |
-|---|---|---|---|
+|:---:|:---:|:---:|:---:|
 | **iCANN 标定** | iCANN 单轴压缩 / PK2 | 等效模量 `E` | 给 XPBD 提供边刚度初值；给 GNN 提供 `f_iCANN` 特征 |
 | **XPBD 骨架** | 豆腐 tet 网格、控制点 | 基线状态 `x_base` | 撑住形状；生成 GNN 残差目标 |
 | **GNN 残差** | `x, rest, v, ctrl, f_iCANN` | `Δx` | 只学 XPBD 没算准的部分 |
@@ -41,35 +43,44 @@
 iCANN 给出的不是一条“万能弹簧”，而是三类豆腐各自的等效切线模量。最终 demo 只用 firm，另外两类保留作材料对比：
 
 | 豆腐类型 | 等效模量 `E` |
-|---|---:|
+|:---:|:---:|
 | silken | 1.51 MPa |
 | firm | 0.80 MPa |
 | extrafirm | 0.83 MPa |
 
 XPBD 把豆腐的每条边看成一根本构弹簧，刚度由材料模量和几何共同决定：
 
-<p align="center">
-  <img src="docs/00_workflow/eq_material.png" width="620"
-       alt="k_e = E A_e / L_e^0, alpha_e = 1 / (k_e Delta t^2)">
-</p>
+$$
+k_e = \frac{E\,A_e}{L_e^{0}},
+\qquad
+\alpha_e = \frac{1}{k_e\,\Delta t^{2}} .
+$$
 
-其中 `A_e` 是边的等效截面积，`L_e^0` 是 rest 长度，`Delta t` 是仿真步长；`alpha_e` 是 XPBD 迭代里使用的归一化柔度。直观上，`E` 越大，`k_e` 越大，`alpha_e` 越小，豆腐越“硬”。
+其中 $A_e$ 是边的等效截面积，$L_e^{0}$ 是 rest 长度，$\Delta t$ 是仿真步长；$\alpha_e$ 是 XPBD 迭代里使用的归一化柔度。直观上，$E$ 越大，$k_e$ 越大，$\alpha_e$ 越小，豆腐越“硬”。
 
 GNN 不直接回归节点力，也不替代 XPBD。它只在前两者给出的骨架上，学习一个残差：
 
-<p align="center">
-  <img src="docs/00_workflow/eq_gnn.png" width="760"
-       alt="Delta x_t = G_theta(x_t, x^0, v_t, c_t, f_iCANN)">
-</p>
+$$
+\Delta \mathbf{x}_t =
+\mathcal{G}_{\theta}\left(
+\mathbf{x}_t,\;
+\mathbf{x}^{0},\;
+\mathbf{v}_t,\;
+\mathbf{c}_t,\;
+\mathbf{f}^{\mathrm{iCANN}}_t
+\right).
+$$
 
-这里 `x^0` 是 rest 坐标，`c_t` 是控制点状态，`f_iCANN` 是 iCANN 节点力特征。
+这里 $\mathbf{x}^{0}$ 是 rest 坐标，$\mathbf{c}_t$ 是控制点状态，$\mathbf{f}^{\mathrm{iCANN}}_t$ 是 iCANN 节点力特征。
 
 于是每一步的更新写成：
 
-<p align="center">
-  <img src="docs/00_workflow/eq_update.png" width="720"
-       alt="x_(t+1) = XPBD(x_t, v_t, c_t) + Delta x_t">
-</p>
+$$
+\mathbf{x}_{t+1}
+=
+\mathrm{XPBD}\left(\mathbf{x}_t,\mathbf{v}_t,\mathbf{c}_t\right)+
+\Delta \mathbf{x}_t .
+$$
 
 读法很朴素：XPBD 先给出一个形状正确的基线，GNN 再补它没算准的接触和局部挤压。
 
@@ -92,12 +103,12 @@ Three.js 更新豆腐/控制点
 - >5 N：破损色/上限（**不是真实断裂**）；
 - 单次 80 帧约 2 秒。
 
-![前期工作流程图](docs/00_workflow/workflow_phases.png)
+
 
 ## 3. 当前结果
 
 | 项目 | 结果 |
-|---|---|
+|:---:|:---:|
 | 控制点 | 左右各 3×3，共 18 个 |
 | 表面受力节点 | 每侧 15 个，共 30 个 |
 | 豆腐质点 | 258 |
@@ -110,11 +121,15 @@ Three.js 更新豆腐/控制点
 
 最终静帧：
 
-![最终结果](artifacts/p2/phys/mgn_final.png)
+<p align="center">
+  <img src="artifacts/p2/phys/mgn_final.png" alt="最终结果">
+</p>
 
 交互平台：
 
-![3D 平台](docs/00_workflow/web_platform.png)
+<p align="center">
+  <img src="docs/00_workflow/web_platform.png" alt="3D 平台">
+</p>
 
 ## 4. 快速开始
 
@@ -341,13 +356,6 @@ web/p2_phys/            Three.js 平台
 }
 ```
 
-## 11. 发布状态
-
-- 代码、模型、轨迹、文档、法律文件已整理；
-- 本地 tag：`v0.2.0-p2`；
-- GitHub 远端由仓库所有者在 PyCharm 2025 中配置并 Push；
-- 发布步骤见 [docs/RELEASE.md](docs/RELEASE.md)。
-
-## 12. 致谢
+## 11. 致谢
 
 感谢 iCANN 作者公开豆腐本构与实验数据；感谢 PhysTwin / SoMA 提供控制点与 MeshGraphNet 的设计参考。

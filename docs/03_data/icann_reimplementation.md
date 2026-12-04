@@ -18,7 +18,7 @@
 `prediction_data` 的预测列 = **原始 JAX 输出 × PK2_norm**。逐点反推：
 
 | tofu | `PK2_norm` | 备注 |
-|---|---:|---|
+|:---:|:---:|:---:|
 | silken | 5.9191 | 与 `prediction_data` 逐点一致 |
 | firm | 67.9279 | 与 `prediction_data` 逐点一致 |
 | extrafirm | 67.9279 | 小应变偏高约 5.7%，全曲线 RMSE 1.24 kPa |
@@ -36,7 +36,7 @@
 [icann_jax_validation.md](icann_jax_validation.md)）：
 
 | tofu | n | median R² | trimmed mean R² | R²>0.9 | median RMSE (kPa) |
-|---|---:|---:|---:|---:|---:|
+|:---:|:---:|:---:|:---:|:---:|:---:|
 | silken | 34 | **0.99999999998** | 0.99999999997 | **32/34** | 2.1e-6 |
 | firm | 33 | **0.99999999988** | 0.99999982 | **32/33** | 4.8e-5 |
 | extrafirm | 33 | 0.8433 | 0.8561 | 16/33 | 1.407 |

@@ -7,7 +7,7 @@
 **v0.2（2026-11-27）**：已吸收 Q1–Q5 的回答。
 
 | 文件 | 说明 |
-| --- | --- |
+|:---:|:---:|
 | `tofu_grasp_workflow_v0.3.md` | 主文档：Mermaid 总览、验证层级、夹爪选型、工程质量、P0 问题 |
 | `tofu_grasp_workflow_v0.3.drawio` | draw.io 可编辑图 |
 | `tofu_grasp_workflow_v0.3.svg` | 矢量预览 |
