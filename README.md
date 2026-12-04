@@ -144,12 +144,6 @@ Three.js 更新豆腐/控制点
 - >5 N：破损色/上限（**不是真实断裂**）；
 - 单次 80 帧约 2 秒。
 
-
-
-<p align="center">
-  <img src="docs/00_workflow/workflow_phases.png" width="720" alt="前期工作流程图">
-</p>
-
 ## 3. 当前结果
 
 <table align="center">
