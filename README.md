@@ -207,11 +207,53 @@ Three.js 更新豆腐/控制点
 
 ## 4. 快速开始
 
-### 4.1 环境
+### 4.1 环境（本机参考）
+
+本机参考环境是 Windows + Anaconda：
+
+<table align="center">
+<thead>
+<tr>
+<th align="center">项目</th>
+<th align="center">值</th>
+</tr>
+</thead>
+<tbody>
+<tr><td align="center">系统</td><td align="center">Windows</td></tr>
+<tr><td align="center">Conda 环境</td><td align="center"><code>Tofu-Sim</code></td></tr>
+<tr><td align="center">Python</td><td align="center">3.12.16</td></tr>
+<tr><td align="center">解释器</td><td align="center"><code>E:\anaconda3\envs\Tofu-Sim\python.exe</code></td></tr>
+<tr><td align="center">NumPy</td><td align="center">2.5.5</td></tr>
+<tr><td align="center">SciPy</td><td align="center">1.18.1</td></tr>
+<tr><td align="center">PyTorch</td><td align="center">2.5.1+cpu</td></tr>
+<tr><td align="center">JAX</td><td align="center">0.4.31</td></tr>
+<tr><td align="center">meshio</td><td align="center">5.3.5</td></tr>
+<tr><td align="center">PyVista</td><td align="center">0.49.3</td></tr>
+</tbody>
+</table>
+
+> 仓库**不包含** conda 环境目录。请用 `environment.yml` 重建，不要直接复制 `E:\anaconda3\envs\Tofu-Sim`。
+
+推荐：用 conda 重建同一套环境：
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/haixiao-ll/Tofu-Grab-Sim.git
 cd "Tofu Grab-Sim"
+
+conda env create -f environment.yml
+conda activate Tofu-Sim
+python -m pip install -e .
+```
+
+已有环境时更新：
+
+```bash
+conda env update -f environment.yml --prune
+```
+
+不用 conda 的替代方案：
+
+```bash
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -221,12 +263,6 @@ python -m venv .venv
 python -m pip install -U pip
 python -m pip install -e .
 python -m pip install -r requirements-p2.txt
-```
-
-验证：
-
-```bash
-python -c "import numpy, torch, jax, meshio, pyvista; print('ok')"
 ```
 
 ### 4.2 iCANN 数据
