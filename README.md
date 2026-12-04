@@ -1,84 +1,337 @@
-# 豆腐抓取 MuJoCo 仿真（Tofu-Sim）
+# Tofu-Sim P2
 
-面向家用机器人场景的 **豆腐抓取仿真与学习** 项目：以 Boes et al. (JMPS 2026) 的 iCANN 本构和 Zenodo 实验数据为材料基准，在 MuJoCo 中建立 silken / firm / extrafirm 三类豆腐、Panda 机械臂 + Fin Ray 柔性夹爪的抓取仿真，并用 GNN 代理 + MPC / 残差 RL 做闭环。
+**豆腐抓取仿真：iCANN 材料 + XPBD 骨架 + GNN 残差 + 交互式 3D 平台**
 
-> 当前状态：**P0 数据 + P1 iCANN-FEM 30% 约束压缩与三豆腐渲染**。P2 抓取/P3 学习待做。
+> 状态：**P2 Final / 可交互演示版**
+>
+> - 力输入已接回 Python 求解器，不是前端假变形；
+> - 80 帧轨迹约 2 秒；
+> - 当前 demo 为 firm 豆腐方块，提升约 **35 mm**；
+> - P3–P5 不再开发；P2 作为最终发布版本。
 
-## 文档
+![模型设计图](docs/00_workflow/model_design.png)
 
-- [技术路线 v0.3](<docs/00_workflow/tofu_grasp_workflow_v0.3.md>)
-- [可编辑 draw.io 图](<docs/00_workflow/tofu_grasp_workflow_v0.3.drawio>)
-- [Fin Ray 夹爪设计参考](<docs/02_design/gripper_finray.md>)
-- [决策记录](<docs/01_requirements/decisions.md>)
-- [数据卡（全量 123）](<docs/03_data/data_card.md>)
-- [数据卡（paper108）](<docs/03_data/data_card_paper108.md>)
-- [paper108 清单](<docs/03_data/paper108_manifest.md>)
-- [应力符号核对](<docs/03_data/sign_convention.md>)
-- [iCANN 权重清单](<docs/03_data/weights_inventory.md>)
-- [iCANN 前向重实现（JAX 真值/NumPy 探索）](<docs/03_data/icann_reimplementation.md>)
-- [iCANN-FEM × MuJoCo 30% 压缩](<docs/02_design/icann_fem.md>)
-- [P1 渲染/接触验收要求](<docs/01_requirements/p1_render_acceptance.md>)
-- [工程质量基线（日志/知识库/交付完整度）](<docs/01_requirements/engineering_baseline.md>)
-- [P2 夹取验收要求](<docs/01_requirements/p2_acceptance.md>)
-- [渲染架构：内置 viewer vs PBR/3DGS](<docs/02_design/rendering_architecture.md>)
-- [调试知识库](<docs/07_debug/knowledge_base.md>)
+*模型设计：iCANN 定材料，XPBD 定形状，GNN 补残差，Python 做求解，Three.js 做交互。*
 
-## 目录
+---
+
+## 1. 这是什么
+
+这是一个面向**豆腐抓取**的物理仿真 basemodel：
+
+- 不做 Fin Ray 指骨接触；
+- 不做机械臂；
+- 不做端到端 3DGS；
+- 用 **两侧控制点 patch** 代替夹爪；
+- 用 **XPBD** 保证豆腐形状；
+- 用 **iCANN** 提供豆腐材料刚度；
+- 用 **GNN** 只学习 XPBD 的残差；
+- 用 **Python + Three.js** 提供力输入和 3D 查看。
+
+一句话：
 
 ```text
-configs/          数据、材料、仿真、控制配置
-data/             原始与解压数据（gitignore）
-docs/             中文文档：路线、需求、设计、数据卡、模型卡、复现
-scripts/          CLI 入口（审计、提取参数、训练、评估）
-src/tofu_sim/     可安装包
-tests/            单元/集成/黄金回归
-artifacts/        运行输出（gitignore）
-tools/            图表渲染等辅助脚本
+iCANN 管“软硬”
+XPBD 管“形状”
+GNN 管“误差”
+Python 管“求解”
+Three.js 管“交互”
 ```
 
-## 环境
+## 2. 模型设计
 
-- Python 3.12（`Tofu-Sim` conda 环境）
-- MuJoCo 4.0.1
-- 依赖：`numpy scipy pandas matplotlib pyyaml pydantic pyarrow pytest tqdm rich`；渲染：`pyvista` + `Pillow`
+### 2.1 离线：材料与动力学建模
+
+| 模块 | 输入 | 输出 | 角色 |
+|---|---|---|---|
+| **iCANN 标定** | iCANN 单轴压缩 / PK2 | 等效模量 `E` | 给 XPBD 提供边刚度初值；给 GNN 提供 `f_iCANN` 特征 |
+| **XPBD 骨架** | 豆腐 tet 网格、控制点 | 基线状态 `x_base` | 撑住形状；生成 GNN 残差目标 |
+| **GNN 残差** | `x, rest, v, ctrl, f_iCANN` | `Δx` | 只学 XPBD 没算准的部分 |
+
+iCANN 等效模量：
+
+```text
+silken    E ≈ 1.51 MPa
+firm      E ≈ 0.80 MPa
+extrafirm E ≈ 0.83 MPa
+```
+
+XPBD 边刚度：
+
+```text
+k_e     = E · A / L0
+alpha_e = 1 / (k_e · dt²)
+```
+
+GNN：
+
+```text
+4 层 MeshGraphNet
+输出残差 Δx
+不直接回归 m·a
+不替代 XPBD
+```
+
+运行时：
+
+```text
+x_{t+1} = XPBD(x_t) + GNN_residual
+```
+
+### 2.2 在线：力输入与渲染
+
+```text
+浏览器力滑条 / WASD
+      ↓ POST /simulate
+Python 求解器
+      ↓ XPBD + GNN
+80 帧轨迹
+      ↓ JSON
+Three.js 更新豆腐/控制点
+```
+
+- 力输入：`0–8 N`；
+- 1.0–3.5 N：安全提升窗口；
+- 1 N ≈ 15 mm；
+- 3 N ≈ 35–36 mm；
+- >5 N：破损色/上限（**不是真实断裂**）；
+- 单次 80 帧约 2 秒。
+
+![前期工作流程图](docs/00_workflow/workflow_phases.png)
+
+## 3. 当前结果
+
+| 项目 | 结果 |
+|---|---|
+| 控制点 | 左右各 3×3，共 18 个 |
+| 表面受力节点 | 每侧 15 个，共 30 个 |
+| 豆腐质点 | 258 |
+| XPBD 迭代 | 15 次 |
+| 当前提升 | ≈ 35 mm |
+| 单次求解 | 1.7–2.7 s / 80 帧 |
+| 3D 平台 | Three.js，可旋转/缩放/时间轴 |
+| 真实断裂 | 未实现 |
+| 真实 3DGS | 未实现（程序化 splats + 网格） |
+
+最终静帧：
+
+![最终结果](artifacts/p2/phys/mgn_final.png)
+
+交互平台：
+
+![3D 平台](docs/00_workflow/web_platform.png)
+
+## 4. 快速开始
+
+### 4.1 环境
 
 ```bash
-conda activate Tofu-Sim
-python -m pip install -e ".[dev]"
+git clone <your-repo-url>
+cd Tofu-Sim
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux/macOS
+# source .venv/bin/activate
+
+python -m pip install -U pip
+python -m pip install -e .
+python -m pip install -r requirements-p2.txt
 ```
 
-## 快速开始（P0）
+验证：
 
 ```bash
-# 1) 解压 Zenodo 数据（只需一次）
-python scripts/prepare_data.py --zip data/raw/iCANN_tofu.zip
-
-# 2) 数据审计 + 数据卡
-python scripts/audit_data.py --config configs/data/zenodo.yaml
-
-# 3) 提取 iCANN 权重（不依赖 JAX）
-python scripts/extract_weights.py --config configs/data/zenodo.yaml
-
-# 4) 测试
-pytest -q
-
-# 5) P1 30% 压缩 + MuJoCo viewer
-python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20 --viewer
-
-# 6) 三种豆腐 + PyVista PBR/应力云图
-for t in silken firm extrafirm; do
-  python scripts/contact30_path.py --tofu $t --strain 0.30 --inc 30 --iters 20     --render-dir artifacts/render/p1_${t}_final
-  python scripts/render_pbr_stress.py     --traj artifacts/render/p1_${t}_final/trajectory.npz     --out artifacts/render/pbr_${t} --tofu $t
-done
+python -c "import numpy, torch, jax, meshio, pyvista; print('ok')"
 ```
 
-## 约定
+### 4.2 iCANN 数据
 
-- 代码标识符用英文，物理公式、单位、假设用中文注释。
-- 所有长度内部统一用 **m**，力用 **N**，应力用 **Pa**；数据卡里同时给原始单位（mm、µm、kPa）。
-- 原始数据、权重、训练产物不进 git；只提交配置、脚本、文档和可复现摘要。
-- 方块/夹持结果属于外推，报告必须与圆柱实验锚定结果分栏。
+本仓库**不重新分发** iCANN 数据/权重。
 
-## 许可
+请从 Zenodo 下载：
 
-待定（建议 MIT 或 Apache-2.0；涉及论文数据时遵循 Zenodo CC-BY-4.0）。
+- 数据：<https://doi.org/10.5281/zenodo.16993236>
+- 论文：<https://doi.org/10.1016/j.jmps.2026.106632>
+
+解压到：
+
+```text
+data/extracted/
+  model_training/
+  experimental_data/
+```
+
+**最终报告：** [docs/01_requirements/p2_final_report.md](docs/01_requirements/p2_final_report.md)
+
+具体结构见：
+
+- [数据卡](docs/03_data/data_card.md)
+- [资源清单](docs/03_data/public_resources.md)
+
+### 4.3 一键重建（可选）
+
+仓库已包含最终模型与轨迹，直接跑第 4.4 节即可。
+
+如果要从头复现：
+
+```bash
+python scripts/p2_icann_calib.py
+python scripts/p2_phys_control_xpbd.py
+python scripts/p2_xpbd_gnn.py
+python scripts/p2_xpbd_gnn_auto.py
+python scripts/p2_mgn_render.py
+python scripts/p2_phys_export.py
+```
+
+### 4.4 启动交互平台
+
+```bash
+python scripts/p2_server.py
+```
+
+打开：
+
+```text
+http://127.0.0.1:8010/p2_phys/
+```
+
+不要用 `python -m http.server`；静态服务器没有 `/simulate`。
+
+## 5. API
+
+### `POST /simulate`
+
+请求：
+
+```json
+{"force": 3.0}
+```
+
+响应：
+
+```json
+{
+  "meta": {
+    "name": "interactive XPBD+iCANN+GNN",
+    "faces": [[...]],
+    "n_rest": 258,
+    "force": 3.0,
+    "lift_mm": 35.9
+  },
+  "frames": [
+    {
+      "points": [[...]],
+      "colors": [[...]],
+      "ctrl": [[...]]
+    }
+  ]
+}
+```
+
+字段：
+
+- `points`：258 个顶点 + 436 个面心，共 694 splats；
+- `faces`：表面三角形；
+- `ctrl`：18 个控制点；
+- `colors`：按局部形变/破损状态上色。
+
+## 6. 目录
+
+```text
+assets/mujoco/          豆腐 tet 网格
+artifacts/p2/phys/      最终模型、标定、轨迹、静帧
+docs/                   设计、数据卡、验收、复盘、法律
+scripts/                P2 最终脚本
+src/tofu_sim/           iCANN / FEM / 工具库
+web/p2_phys/            Three.js 平台
+```
+
+## 7. 已知限制（必须如实说明）
+
+这是 **research demo**，不是生产级物理引擎。
+
+1. **没有真实断裂**
+   - 力 >5 N 只是颜色/上限；
+   - 没有裂纹、碎块、质量分离。
+
+2. **不是 60 FPS**
+   - 单次 80 帧约 1.7–2.7 s；
+   - 没有 GPU 加速/实时 XPBD。
+
+3. **只验证了 firm 方块**
+   - silken/extrafirm 有标定参数；
+   - 最终 demo 没有跑三套完整轨迹。
+
+4. **iCANN 是等效标定**
+   - 模量来自单轴 PK2 斜率；
+   - 不是完整 iCANN 内部变量/率相关 FEM；
+   - 符号方向做过绝对值处理。
+
+5. **没有真实 3DGS**
+   - 程序化 Gaussian splats + 三角网格；
+   - 没有多视角相机、位姿、训练式 3DGS。
+
+6. **没有机械臂/夹爪**
+   - 控制点是抽象抓取；
+   - 不是 Panda/Hand-E/Fin Ray 接触。
+
+7. **没有 P3–P5**
+   - 不包含闭环策略、MPC、真实机器人迁移。
+
+## 8. 公开资源与引用
+
+### 论文 / 数据
+
+- Boes, Simon, Holthusen, Kuhl. *The mechanics and physics of tofu*.
+  J. Mech. Phys. Solids 213 (2026) 106632.
+  <https://doi.org/10.1016/j.jmps.2026.106632>
+- iCANN 数据/代码：Zenodo
+  <https://doi.org/10.5281/zenodo.16993236>
+  **CC-BY-4.0**
+
+### 参考工作
+
+- PhysTwin：弹簧-质点 + 控制点思路；
+- SoMA：MeshGraphNet 两阶段动力学思路；
+- 本项目**没有复制**上述项目代码。
+
+### 第三方
+
+- Three.js：MIT；
+- NumPy/SciPy/PyTorch/JAX/PyVista/meshio：各自开源许可证。
+
+完整清单：
+
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## 9. 许可
+
+- **本项目代码**：MIT，见 [LICENSE](LICENSE)。
+- **本项目生成的模型/轨迹/图片**：CC-BY-4.0。
+- **iCANN 原始数据/权重**：遵循 Zenodo/论文原许可证（CC-BY-4.0），本仓库不重新分发。
+- **Three.js**：MIT，见 `web/vendor/`。
+
+如果你使用本项目，请同时引用 iCANN 论文与数据。
+
+## 10. 引用
+
+```bibtex
+@software{tofu_sim_p2_2026,
+  title  = {Tofu-Sim P2: iCANN + XPBD + GNN for tofu grasping simulation},
+  author = {Tofu-Sim contributors},
+  year   = {2026},
+  note   = {P2 final release}
+}
+```
+
+## 11. 发布状态
+
+- 代码、模型、轨迹、文档、法律文件已整理；
+- 本地 tag：`v0.2.0-p2`；
+- GitHub 远端由仓库所有者在 PyCharm 2025 中配置并 Push；
+- 发布步骤见 [docs/RELEASE.md](docs/RELEASE.md)。
+
+## 12. 致谢
+
+感谢 iCANN 作者公开豆腐本构与实验数据；感谢 PhysTwin / SoMA 提供控制点与 MeshGraphNet 的设计参考。

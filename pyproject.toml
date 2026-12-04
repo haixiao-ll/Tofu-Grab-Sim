@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tofu-sim"
-version = "0.1.0"
+version = "0.2.0"
 description = "MuJoCo simulation and learning for robotic tofu grasping"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "TBD" }
+license = { text = "MIT" }
 authors = [{ name = "Tofu-Sim contributors" }]
 dependencies = [
   "numpy>=2.0",
@@ -30,9 +30,8 @@ reference = ["jax==0.4.31", "jaxlib==0.4.31"]
 scene = ["gmsh>=4.15"]
 # PBR + 应力云图离屏渲染
 render = ["pyvista>=0.49", "Pillow>=10"]
-
-[project.scripts]
-tofu-audit = "tofu_sim.cli.audit:main"
+# P2 final: XPBD + GNN + 交互平台
+p2 = ["torch>=2.3", "meshio>=5.3", "pyvista>=0.49", "Pillow>=10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

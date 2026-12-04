@@ -1,0 +1,19 @@
+# P2 runtime + reproduction dependencies
+# Python 3.12
+numpy>=2.0
+scipy>=1.14
+pandas>=2.2
+matplotlib>=3.9
+pyyaml>=6.0
+pydantic>=2.0
+tqdm>=4.66
+rich>=13.0
+torch>=2.3
+meshio>=5.3
+pyvista>=0.49
+Pillow>=10
+
+# iCANN reference code (offline material calibration)
+# Data/weights are not redistributed; see docs/03_data/public_resources.md
+jax==0.4.31
+jaxlib==0.4.31
