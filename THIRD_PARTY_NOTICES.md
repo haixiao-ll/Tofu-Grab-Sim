@@ -1,3 +1,5 @@
+Third-party components and data are **not** covered by the MIT license in `LICENSE`.
+
 # Third-Party Notices
 
 This project is a research demo. The MIT license in `LICENSE` applies only to
