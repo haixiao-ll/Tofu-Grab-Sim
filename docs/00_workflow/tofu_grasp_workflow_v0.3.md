@@ -98,34 +98,141 @@ flowchart LR
   V2 -.-> V3["V3 真机<br/>厨房秤/相机协议（后续）"]
 ```
 
-| 层级 | 是什么 | 能回答什么 | 不能回答什么 |
-|:---:|:---:|:---:|:---:|
-| **V0 实验锚点** | 论文 108 条曲线 + 测试集 | 材料参数是否可信；三类豆腐排序 | 抓取、方块几何 |
-| **V1 本构参考** | 用论文参数跑 iCANN 前向，作为方块/夹持的“虚拟真值” | 同一本构在不同边界条件下的响应 | 不是独立实验数据；有模型偏差 |
-| **V2 全物理** | 外部 iCANN-FEM + MuJoCo 接触/机械臂，不用代理 | 学习策略在全物理下是否仍成功；代理误差 | 不能冒充真机验证 |
-| **V3 真机** | 未来厨房秤/相机/力传感器协议 | sim-to-real | 本期没有 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">层级</th>
+<th align="center">是什么</th>
+<th align="center">能回答什么</th>
+<th align="center">不能回答什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>V0 实验锚点</strong></td>
+<td align="center">论文 108 条曲线 + 测试集</td>
+<td align="center">材料参数是否可信；三类豆腐排序</td>
+<td align="center">抓取、方块几何</td>
+</tr>
+<tr>
+<td align="center"><strong>V1 本构参考</strong></td>
+<td align="center">用论文参数跑 iCANN 前向，作为方块/夹持的“虚拟真值”</td>
+<td align="center">同一本构在不同边界条件下的响应</td>
+<td align="center">不是独立实验数据；有模型偏差</td>
+</tr>
+<tr>
+<td align="center"><strong>V2 全物理</strong></td>
+<td align="center">外部 iCANN-FEM + MuJoCo 接触/机械臂，不用代理</td>
+<td align="center">学习策略在全物理下是否仍成功；代理误差</td>
+<td align="center">不能冒充真机验证</td>
+</tr>
+<tr>
+<td align="center"><strong>V3 真机</strong></td>
+<td align="center">未来厨房秤/相机/力传感器协议</td>
+<td align="center">sim-to-real</td>
+<td align="center">本期没有</td>
+</tr>
+</tbody>
+</table>
 
 > **“全物理复核”的准确定义**：把学习策略放回 MuJoCo 全物理场景（不用代理）做 **sim-to-sim 复核**，并用留出场景、独立数值参考和实验曲线排序做交叉检查。它不是真机验证，报告里必须写清楚。
 
 ## 3. 阶段、产出与门禁
 
-| 阶段 | 核心问题 | 主要工作 | 关键产出 | 门禁 |
-|:---:|:---:|:---:|:---:|:---:|
-| **P0 基线与数据** | 论文到底给了什么？数据能否复现？ | 108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test | `data_card.md`、`params.json`、数据字典 | G0：参数与论文一致、曲线可重绘 |
-| **P1 本构 → MuJoCo** | 论文 iCANN 如何逐 tet 进入 MuJoCo？ | iCANN 核与 JAX diff=0；iCANN-FEM 节点力；30% 接触压缩；三豆腐 PBR/应力渲染 | `contact30_path.py`、`p1_final/`、标定报告 | G1：30% 压缩、无穿透、三豆腐渲染 |
-| **P2 豆腐夹取 ①** | 三类豆腐在什么力下会滑、会破？ | Fin Ray 柔性夹爪 + Hand-E 对照；位移/力斜坡/恒力；力×速度×位置×摩擦扫描；失效判据；接触/边缘应力 + Blender/3DGS | `grasp_dataset`、P2 render | G2：安全窗口 + 夹爪对比 + 渲染补齐 |
-| **P3 机械臂力控 ②** | 机械臂怎样快速、稳、准地夹起来？ | Panda + Fin Ray；接近-对中-闭合-提升-搬运-放置；阻抗 + 夹持力闭环；滑移检测 | `controller`、baseline 指标 | G3：成功率≥90%，峰值力≤阈值 |
-| **P4 代理与策略 ③** | 用什么模型把仿真加速到可闭环？ | P2/P3 数据训练 GNN 代理；MPC 先用，残差 RL 后加；蒸馏与 ONNX | `model_card`、`surrogate.onnx`、速度报告 | G4：代理误差≤5%，推理≥100 Hz |
-| **P5 闭环与发布** | 学到的模型真能提升抓取吗？ | 代理 MPC/策略闭环；全物理复核；三类豆腐 pick-place；工程化与文档 | v1.0 仓库、报告、图表、demo | G5：指标达标且可复现 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">阶段</th>
+<th align="center">核心问题</th>
+<th align="center">主要工作</th>
+<th align="center">关键产出</th>
+<th align="center">门禁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>P0 基线与数据</strong></td>
+<td align="center">论文到底给了什么？数据能否复现？</td>
+<td align="center">108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test</td>
+<td align="center"><code>data_card.md</code>、<code>params.json</code>、数据字典</td>
+<td align="center">G0：参数与论文一致、曲线可重绘</td>
+</tr>
+<tr>
+<td align="center"><strong>P1 本构 → MuJoCo</strong></td>
+<td align="center">论文 iCANN 如何逐 tet 进入 MuJoCo？</td>
+<td align="center">iCANN 核与 JAX diff=0；iCANN-FEM 节点力；30% 接触压缩；三豆腐 PBR/应力渲染</td>
+<td align="center"><code>contact30_path.py</code>、<code>p1_final/</code>、标定报告</td>
+<td align="center">G1：30% 压缩、无穿透、三豆腐渲染</td>
+</tr>
+<tr>
+<td align="center"><strong>P2 豆腐夹取 ①</strong></td>
+<td align="center">三类豆腐在什么力下会滑、会破？</td>
+<td align="center">Fin Ray 柔性夹爪 + Hand-E 对照；位移/力斜坡/恒力；力×速度×位置×摩擦扫描；失效判据；接触/边缘应力 + Blender/3DGS</td>
+<td align="center"><code>grasp_dataset</code>、P2 render</td>
+<td align="center">G2：安全窗口 + 夹爪对比 + 渲染补齐</td>
+</tr>
+<tr>
+<td align="center"><strong>P3 机械臂力控 ②</strong></td>
+<td align="center">机械臂怎样快速、稳、准地夹起来？</td>
+<td align="center">Panda + Fin Ray；接近-对中-闭合-提升-搬运-放置；阻抗 + 夹持力闭环；滑移检测</td>
+<td align="center"><code>controller</code>、baseline 指标</td>
+<td align="center">G3：成功率≥90%，峰值力≤阈值</td>
+</tr>
+<tr>
+<td align="center"><strong>P4 代理与策略 ③</strong></td>
+<td align="center">用什么模型把仿真加速到可闭环？</td>
+<td align="center">P2/P3 数据训练 GNN 代理；MPC 先用，残差 RL 后加；蒸馏与 ONNX</td>
+<td align="center"><code>model_card</code>、<code>surrogate.onnx</code>、速度报告</td>
+<td align="center">G4：代理误差≤5%，推理≥100 Hz</td>
+</tr>
+<tr>
+<td align="center"><strong>P5 闭环与发布</strong></td>
+<td align="center">学到的模型真能提升抓取吗？</td>
+<td align="center">代理 MPC/策略闭环；全物理复核；三类豆腐 pick-place；工程化与文档</td>
+<td align="center">v1.0 仓库、报告、图表、demo</td>
+<td align="center">G5：指标达标且可复现</td>
+</tr>
+</tbody>
+</table>
 
 ## 4. 夹爪：为什么不是 2F-85
 
-| 夹爪 | 重量/行程/力 | 家用适配 | 结论 |
-|:---:|:---:|:---:|:---:|
-| **Robotiq 2F-85** | 约 0.9 kg / 85 mm / 20–235 N | 重、力大、工业铝件、无食品级/触觉，价格高 | **不作主方案**，只作“刚性高力 baseline” |
-| **Robotiq Hand-E** | 约 0.5 kg / 50 mm / 20–185 N | 更紧凑，但仍偏工业；可换软指尖 + 限流 | **商品化对照** |
-| **Fin Ray 柔性二指** | 0.3–0.5 kg / 40–80 mm / 0.1–20 N（设计值） | 轻、便宜、被动顺应、接触面积大、可清洗 | **主方案** |
-| 多指灵巧手（1X NEO、Figure 03 类） | 25 DOF / 触觉 /  proprietary | 家用方向正确，但不可采购、难仿真、控制复杂 | **远期接口**，本期不展开 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">夹爪</th>
+<th align="center">重量/行程/力</th>
+<th align="center">家用适配</th>
+<th align="center">结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>Robotiq 2F-85</strong></td>
+<td align="center">约 0.9 kg / 85 mm / 20–235 N</td>
+<td align="center">重、力大、工业铝件、无食品级/触觉，价格高</td>
+<td align="center"><strong>不作主方案</strong>，只作“刚性高力 baseline”</td>
+</tr>
+<tr>
+<td align="center"><strong>Robotiq Hand-E</strong></td>
+<td align="center">约 0.5 kg / 50 mm / 20–185 N</td>
+<td align="center">更紧凑，但仍偏工业；可换软指尖 + 限流</td>
+<td align="center"><strong>商品化对照</strong></td>
+</tr>
+<tr>
+<td align="center"><strong>Fin Ray 柔性二指</strong></td>
+<td align="center">0.3–0.5 kg / 40–80 mm / 0.1–20 N（设计值）</td>
+<td align="center">轻、便宜、被动顺应、接触面积大、可清洗</td>
+<td align="center"><strong>主方案</strong></td>
+</tr>
+<tr>
+<td align="center">多指灵巧手（1X NEO、Figure 03 类）</td>
+<td align="center">25 DOF / 触觉 /  proprietary</td>
+<td align="center">家用方向正确，但不可采购、难仿真、控制复杂</td>
+<td align="center"><strong>远期接口</strong>，本期不展开</td>
+</tr>
+</tbody>
+</table>
 
 家用机器人对夹爪的要求不是“力越大越好”，而是：
 
@@ -205,50 +312,163 @@ tofu-grab-sim/
 └─ artifacts/               # 输出（gitignore）
 ```
 
-| 维度 | 具体做法 |
-|:---:|:---:|
-| **可读性** | 类型注解 + 中文物理注释 + 英文标识符；单文件 < 400 行；公式写在 docstring |
-| **可扩展** | `MaterialModel` / `Gripper` / `Controller` / `Surrogate` 抽象接口 + 注册表；新豆腐/新夹爪只加配置和适配器 |
-| **可移植** | 配置化、`pathlib` 相对路径、CPU/GPU 回退、headless 渲染、版本锁定；不依赖 JAX |
-| **可靠性** | 固定种子、配置校验、pytest + CI、黄金曲线回归、断点续跑、明确异常 |
-| **可维护** | ruff/black/mypy、pre-commit、ADR、CHANGELOG、语义化版本 |
-| **日志** | 每次运行写 JSONL：配置、残差、接触数、`finite`、NaN 来源；`scripts/inspect_run_log.py --latest` 一键检查 |
-| **知识库** | 失败模式/根因/修复/日志链接写入 `docs/07_debug/knowledge_base.md`；先看日志再改代码 |
-| **交付完整度** | 每个 P 阶段必须有：配置 + 脚本 + 日志 + 渲染/图 + 验收单 + 复现命令；不允许只留截图或口头结果 |
-| **可复现** | 配置哈希、数据/模型版本、日志、artifacts 目录、一键复现脚本 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">维度</th>
+<th align="center">具体做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>可读性</strong></td>
+<td align="center">类型注解 + 中文物理注释 + 英文标识符；单文件 &lt; 400 行；公式写在 docstring</td>
+</tr>
+<tr>
+<td align="center"><strong>可扩展</strong></td>
+<td align="center"><code>MaterialModel</code> / <code>Gripper</code> / <code>Controller</code> / <code>Surrogate</code> 抽象接口 + 注册表；新豆腐/新夹爪只加配置和适配器</td>
+</tr>
+<tr>
+<td align="center"><strong>可移植</strong></td>
+<td align="center">配置化、<code>pathlib</code> 相对路径、CPU/GPU 回退、headless 渲染、版本锁定；不依赖 JAX</td>
+</tr>
+<tr>
+<td align="center"><strong>可靠性</strong></td>
+<td align="center">固定种子、配置校验、pytest + CI、黄金曲线回归、断点续跑、明确异常</td>
+</tr>
+<tr>
+<td align="center"><strong>可维护</strong></td>
+<td align="center">ruff/black/mypy、pre-commit、ADR、CHANGELOG、语义化版本</td>
+</tr>
+<tr>
+<td align="center"><strong>日志</strong></td>
+<td align="center">每次运行写 JSONL：配置、残差、接触数、<code>finite</code>、NaN 来源；<code>scripts/inspect_run_log.py --latest</code> 一键检查</td>
+</tr>
+<tr>
+<td align="center"><strong>知识库</strong></td>
+<td align="center">失败模式/根因/修复/日志链接写入 <code>docs/07_debug/knowledge_base.md</code>；先看日志再改代码</td>
+</tr>
+<tr>
+<td align="center"><strong>交付完整度</strong></td>
+<td align="center">每个 P 阶段必须有：配置 + 脚本 + 日志 + 渲染/图 + 验收单 + 复现命令；不允许只留截图或口头结果</td>
+</tr>
+<tr>
+<td align="center"><strong>可复现</strong></td>
+<td align="center">配置哈希、数据/模型版本、日志、artifacts 目录、一键复现脚本</td>
+</tr>
+</tbody>
+</table>
 
 原则：**先 MVP（P0–P2 单类豆腐 + 单夹爪跑通），再逐步加代理/RL**；不先造框架。
 
 ## 7. 当前方案（Q1–Q5）
 
-| 编号 | 决策 |
-|:---:|:---:|
-| Q1 | Panda 已确认；主夹爪建议 Fin Ray 柔性二指（待确认），Hand-E 对照，2F-85 只作刚性 baseline |
-| Q2 | 双场景：φ8×10 圆柱（标定）+ 30×30×20 方块（抓取） |
-| Q3 | GNN 代理加速；先 MPC，后加自研残差 RL |
-| Q4 | 允许安装 PyTorch/SciPy/Matplotlib 到 `Tofu Grab-Sim` |
-| Q5 | 提取论文参数 + NumPy/PyTorch 重实现前向 + MuJoCo 标定；不重训 JAX |
+<table align="center">
+<thead>
+<tr>
+<th align="center">编号</th>
+<th align="center">决策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">Q1</td>
+<td align="center">Panda 已确认；主夹爪建议 Fin Ray 柔性二指（待确认），Hand-E 对照，2F-85 只作刚性 baseline</td>
+</tr>
+<tr>
+<td align="center">Q2</td>
+<td align="center">双场景：φ8×10 圆柱（标定）+ 30×30×20 方块（抓取）</td>
+</tr>
+<tr>
+<td align="center">Q3</td>
+<td align="center">GNN 代理加速；先 MPC，后加自研残差 RL</td>
+</tr>
+<tr>
+<td align="center">Q4</td>
+<td align="center">允许安装 PyTorch/SciPy/Matplotlib 到 <code>Tofu Grab-Sim</code></td>
+</tr>
+<tr>
+<td align="center">Q5</td>
+<td align="center">提取论文参数 + NumPy/PyTorch 重实现前向 + MuJoCo 标定；不重训 JAX</td>
+</tr>
+</tbody>
+</table>
 
 ## 8. P0 开始前需要确认
 
-| 编号 | 问题 | 默认建议 |
-|:---:|:---:|:---:|
-| P0-1 | 夹爪主方案是否就定 Fin Ray + Hand-E 对照？ | 是；2F-85 只作 rigid baseline |
-| P0-2 | 数据范围：只解析 108 条曲线 + pkl 权重，还是也运行 JAX 代码？ | 只解析；JAX 代码仅作参考，不运行 |
-| P0-3 | 标定目标：先 3 类 × 60%/s 代表曲线，还是全 108 条？ | 先 3 类 × 3 速率代表曲线跑通，再全量回归 |
-| P0-4 | 方块外推是否接受“iCANN 前向 + 文献锚点 + 排序验证”这套 V1 方案？ | 是；报告单列外推 |
-| P0-5 | 代码托管/CI：本地 git + GitHub Actions，还是只本地？ | 本地 git + GitHub Actions（无远端也能跑） |
+<table align="center">
+<thead>
+<tr>
+<th align="center">编号</th>
+<th align="center">问题</th>
+<th align="center">默认建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">P0-1</td>
+<td align="center">夹爪主方案是否就定 Fin Ray + Hand-E 对照？</td>
+<td align="center">是；2F-85 只作 rigid baseline</td>
+</tr>
+<tr>
+<td align="center">P0-2</td>
+<td align="center">数据范围：只解析 108 条曲线 + pkl 权重，还是也运行 JAX 代码？</td>
+<td align="center">只解析；JAX 代码仅作参考，不运行</td>
+</tr>
+<tr>
+<td align="center">P0-3</td>
+<td align="center">标定目标：先 3 类 × 60%/s 代表曲线，还是全 108 条？</td>
+<td align="center">先 3 类 × 3 速率代表曲线跑通，再全量回归</td>
+</tr>
+<tr>
+<td align="center">P0-4</td>
+<td align="center">方块外推是否接受“iCANN 前向 + 文献锚点 + 排序验证”这套 V1 方案？</td>
+<td align="center">是；报告单列外推</td>
+</tr>
+<tr>
+<td align="center">P0-5</td>
+<td align="center">代码托管/CI：本地 git + GitHub Actions，还是只本地？</td>
+<td align="center">本地 git + GitHub Actions（无远端也能跑）</td>
+</tr>
+</tbody>
+</table>
 
 ## 9. 如何编辑
 
-| 文件 | 用途 |
-|:---:|:---:|
-| `tofu_grasp_workflow_v0.3.drawio` | draw.io 拖拽编辑 |
-| `tofu_grasp_workflow_v0.3.md` | 本文件，Mermaid 文字编辑 |
-| `tofu_grasp_workflow_v0.3.svg` | 矢量预览 |
-| `tofu_grasp_workflow_v0.3.png` | 位图预览 |
-| `tools/render_workflow.py` | SVG/drawio 源（改布局/文字） |
-| `tools/render_workflow_png.py` | PNG 渲染（Pillow） |
+<table align="center">
+<thead>
+<tr>
+<th align="center">文件</th>
+<th align="center">用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.drawio</code></td>
+<td align="center">draw.io 拖拽编辑</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.md</code></td>
+<td align="center">本文件，Mermaid 文字编辑</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.svg</code></td>
+<td align="center">矢量预览</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.png</code></td>
+<td align="center">位图预览</td>
+</tr>
+<tr>
+<td align="center"><code>tools/render_workflow.py</code></td>
+<td align="center">SVG/drawio 源（改布局/文字）</td>
+</tr>
+<tr>
+<td align="center"><code>tools/render_workflow_png.py</code></td>
+<td align="center">PNG 渲染（Pillow）</td>
+</tr>
+</tbody>
+</table>
 
 ```bash
 python tools/render_workflow.py       # 重新生成 SVG + drawio

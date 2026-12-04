@@ -17,11 +17,32 @@
 
 `prediction_data` 的预测列 = **原始 JAX 输出 × PK2_norm**。逐点反推：
 
-| tofu | `PK2_norm` | 备注 |
-|:---:|:---:|:---:|
-| silken | 5.9191 | 与 `prediction_data` 逐点一致 |
-| firm | 67.9279 | 与 `prediction_data` 逐点一致 |
-| extrafirm | 67.9279 | 小应变偏高约 5.7%，全曲线 RMSE 1.24 kPa |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center"><code>PK2_norm</code></th>
+<th align="center">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">silken</td>
+<td align="center">5.9191</td>
+<td align="center">与 <code>prediction_data</code> 逐点一致</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">67.9279</td>
+<td align="center">与 <code>prediction_data</code> 逐点一致</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">67.9279</td>
+<td align="center">小应变偏高约 5.7%，全曲线 RMSE 1.24 kPa</td>
+</tr>
+</tbody>
+</table>
 
 `execute_model_jit_all.py` 里的 `PK2_norm_val = [5.9191, 47.8348, 67.9279]` 注释顺序不可靠；
 上表是按逐点复现反推的经验值。
@@ -35,11 +56,44 @@
 全 paper108 扫描（`scripts/validate_icann_jax_all.py`，结果见
 [icann_jax_validation.md](icann_jax_validation.md)）：
 
-| tofu | n | median R² | trimmed mean R² | R²>0.9 | median RMSE (kPa) |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| silken | 34 | **0.99999999998** | 0.99999999997 | **32/34** | 2.1e-6 |
-| firm | 33 | **0.99999999988** | 0.99999982 | **32/33** | 4.8e-5 |
-| extrafirm | 33 | 0.8433 | 0.8561 | 16/33 | 1.407 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">n</th>
+<th align="center">median R²</th>
+<th align="center">trimmed mean R²</th>
+<th align="center">R²&gt;0.9</th>
+<th align="center">median RMSE (kPa)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">silken</td>
+<td align="center">34</td>
+<td align="center"><strong>0.99999999998</strong></td>
+<td align="center">0.99999999997</td>
+<td align="center"><strong>32/34</strong></td>
+<td align="center">2.1e-6</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">33</td>
+<td align="center"><strong>0.99999999988</strong></td>
+<td align="center">0.99999982</td>
+<td align="center"><strong>32/33</strong></td>
+<td align="center">4.8e-5</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">33</td>
+<td align="center">0.8433</td>
+<td align="center">0.8561</td>
+<td align="center">16/33</td>
+<td align="center">1.407</td>
+</tr>
+</tbody>
+</table>
 
 说明：
 

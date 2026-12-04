@@ -30,11 +30,28 @@
 
 ## 2. 当前 P1 的真实分工
 
-| 模块 | 负责 |
-|:---:|:---:|
-| iCANN-FEM | 本构、PK2、节点力、内部变量 |
-| MuJoCo | 碰撞/接触（压头、腔体）、刚体位姿、viewer |
-| PyVista | 离屏 PBR + 逐顶点 S33 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">模块</th>
+<th align="center">负责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">iCANN-FEM</td>
+<td align="center">本构、PK2、节点力、内部变量</td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center">碰撞/接触（压头、腔体）、刚体位姿、viewer</td>
+</tr>
+<tr>
+<td align="center">PyVista</td>
+<td align="center">离屏 PBR + 逐顶点 S33</td>
+</tr>
+</tbody>
+</table>
 
 `flex 'tofu' is not rigid and has no equality constraints or passive forces` 是**预期警告**：
 

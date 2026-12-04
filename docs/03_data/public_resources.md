@@ -4,10 +4,30 @@
 
 ## 1. 必选
 
-| 资源 | 用途 | 链接 | 许可 |
-|:---:|:---:|:---:|:---:|
-| iCANN tofu 数据 | 材料标定、训练数据 | <https://doi.org/10.5281/zenodo.16993236> | CC-BY-4.0 |
-| iCANN 论文 | 本构/数据说明 | <https://doi.org/10.1016/j.jmps.2026.106632> | 论文版权归作者/出版社 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">资源</th>
+<th align="center">用途</th>
+<th align="center">链接</th>
+<th align="center">许可</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">iCANN tofu 数据</td>
+<td align="center">材料标定、训练数据</td>
+<td align="center">&lt;https://doi.org/10.5281/zenodo.16993236&gt;</td>
+<td align="center">CC-BY-4.0</td>
+</tr>
+<tr>
+<td align="center">iCANN 论文</td>
+<td align="center">本构/数据说明</td>
+<td align="center">&lt;https://doi.org/10.1016/j.jmps.2026.106632&gt;</td>
+<td align="center">论文版权归作者/出版社</td>
+</tr>
+</tbody>
+</table>
 
 下载后解压到：
 
@@ -40,11 +60,32 @@ python -m pip install -r requirements-p2.txt
 
 ## 3. 设计参考
 
-| 工作 | 参考点 | 是否复制代码 |
-|:---:|:---:|:---:|
-| PhysTwin | 弹簧-质点 + 控制点 | 否 |
-| SoMA | MeshGraphNet 两阶段动力学 | 否 |
-| iCANN | 豆腐本构 / 实验数据 | 使用其数据，不复制训练代码到运行时 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">工作</th>
+<th align="center">参考点</th>
+<th align="center">是否复制代码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">PhysTwin</td>
+<td align="center">弹簧-质点 + 控制点</td>
+<td align="center">否</td>
+</tr>
+<tr>
+<td align="center">SoMA</td>
+<td align="center">MeshGraphNet 两阶段动力学</td>
+<td align="center">否</td>
+</tr>
+<tr>
+<td align="center">iCANN</td>
+<td align="center">豆腐本构 / 实验数据</td>
+<td align="center">使用其数据，不复制训练代码到运行时</td>
+</tr>
+</tbody>
+</table>
 
 ## 4. 资源许可摘要
 

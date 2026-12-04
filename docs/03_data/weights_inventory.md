@@ -6,50 +6,216 @@
 
 生成时间（UTC）：2026-11-27T08:52:41.649429+00:00
 
-| tofu | run | arrays | npz |
-|:---:|:---:|:---:|:---:|
-| extrafirm | extrafirm_1 | 42 | `artifacts/p0/weights/extrafirm__extrafirm_1.npz` |
-| extrafirm | extrafirm_2 | 42 | `artifacts/p0/weights/extrafirm__extrafirm_2.npz` |
-| firm | firm_1 | 42 | `artifacts/p0/weights/firm__firm_1.npz` |
-| firm | firm_2 | 42 | `artifacts/p0/weights/firm__firm_2.npz` |
-| firm | firm_3 | 42 | `artifacts/p0/weights/firm__firm_3.npz` |
-| silken | silken_1 | 42 | `artifacts/p0/weights/silken__silken_1.npz` |
-| silken | silken_2 | 42 | `artifacts/p0/weights/silken__silken_2.npz` |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">run</th>
+<th align="center">arrays</th>
+<th align="center">npz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">extrafirm_1</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/extrafirm__extrafirm_1.npz</code></td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">extrafirm_2</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/extrafirm__extrafirm_2.npz</code></td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">firm_1</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/firm__firm_1.npz</code></td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">firm_2</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/firm__firm_2.npz</code></td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">firm_3</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/firm__firm_3.npz</code></td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">silken_1</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/silken__silken_1.npz</code></td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">silken_2</td>
+<td align="center">42</td>
+<td align="center"><code>artifacts/p0/weights/silken__silken_2.npz</code></td>
+</tr>
+</tbody>
+</table>
 
 ## 标量参数（节选）
 
 完整标量见 `artifacts/p0/weights/weights_summary.json`。
 
-| tofu/run | 关键标量 | 值 |
-|:---:|:---:|:---:|
-| extrafirm/extrafirm_1 | `CANN.CANN_Psi.param_vol_1` | 1.89668 |
-| extrafirm/extrafirm_1 | `CANN.CANN_Psi.param_vol_2` | 0 |
-| extrafirm/extrafirm_1 | `iCANN.iCANNve_Psi.param_vol_1` | 1.40133 |
-| extrafirm/extrafirm_1 | `iCANN.iCANNve_Psi.param_vol_2` | 0 |
-| extrafirm/extrafirm_2 | `CANN.CANN_Psi.param_vol_1` | 4.91999 |
-| extrafirm/extrafirm_2 | `CANN.CANN_Psi.param_vol_2` | 0.00151447 |
-| extrafirm/extrafirm_2 | `iCANN.iCANNve_Psi.param_vol_1` | 1.39357 |
-| extrafirm/extrafirm_2 | `iCANN.iCANNve_Psi.param_vol_2` | 0 |
-| firm/firm_1 | `CANN.CANN_Psi.param_vol_1` | 1.89726 |
-| firm/firm_1 | `CANN.CANN_Psi.param_vol_2` | 0 |
-| firm/firm_1 | `iCANN.iCANNve_Psi.param_vol_1` | 1.37778 |
-| firm/firm_1 | `iCANN.iCANNve_Psi.param_vol_2` | 0 |
-| firm/firm_2 | `CANN.CANN_Psi.param_vol_1` | 2.03915 |
-| firm/firm_2 | `CANN.CANN_Psi.param_vol_2` | 0 |
-| firm/firm_2 | `iCANN.iCANNve_Psi.param_vol_1` | 2.026 |
-| firm/firm_2 | `iCANN.iCANNve_Psi.param_vol_2` | 0.00868993 |
-| firm/firm_3 | `CANN.CANN_Psi.param_vol_1` | 1.38809 |
-| firm/firm_3 | `CANN.CANN_Psi.param_vol_2` | 0 |
-| firm/firm_3 | `iCANN.iCANNve_Psi.param_vol_1` | 1.4392 |
-| firm/firm_3 | `iCANN.iCANNve_Psi.param_vol_2` | 0.0181262 |
-| silken/silken_1 | `CANN.CANN_Psi.param_vol_1` | 1.82729 |
-| silken/silken_1 | `CANN.CANN_Psi.param_vol_2` | 0 |
-| silken/silken_1 | `iCANN.iCANNve_Psi.param_vol_1` | 0.57882 |
-| silken/silken_1 | `iCANN.iCANNve_Psi.param_vol_2` | 0.0313496 |
-| silken/silken_2 | `CANN.CANN_Psi.param_vol_1` | 5.50729 |
-| silken/silken_2 | `CANN.CANN_Psi.param_vol_2` | 0.00442423 |
-| silken/silken_2 | `iCANN.iCANNve_Psi.param_vol_1` | 0.546386 |
-| silken/silken_2 | `iCANN.iCANNve_Psi.param_vol_2` | 0 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu/run</th>
+<th align="center">关键标量</th>
+<th align="center">值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm/extrafirm_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">1.89668</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">1.40133</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">4.91999</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0.00151447</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">1.39357</td>
+</tr>
+<tr>
+<td align="center">extrafirm/extrafirm_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">firm/firm_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">1.89726</td>
+</tr>
+<tr>
+<td align="center">firm/firm_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">firm/firm_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">1.37778</td>
+</tr>
+<tr>
+<td align="center">firm/firm_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">firm/firm_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">2.03915</td>
+</tr>
+<tr>
+<td align="center">firm/firm_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">firm/firm_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">2.026</td>
+</tr>
+<tr>
+<td align="center">firm/firm_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0.00868993</td>
+</tr>
+<tr>
+<td align="center">firm/firm_3</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">1.38809</td>
+</tr>
+<tr>
+<td align="center">firm/firm_3</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">firm/firm_3</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">1.4392</td>
+</tr>
+<tr>
+<td align="center">firm/firm_3</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0.0181262</td>
+</tr>
+<tr>
+<td align="center">silken/silken_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">1.82729</td>
+</tr>
+<tr>
+<td align="center">silken/silken_1</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">silken/silken_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">0.57882</td>
+</tr>
+<tr>
+<td align="center">silken/silken_1</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0.0313496</td>
+</tr>
+<tr>
+<td align="center">silken/silken_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_1</code></td>
+<td align="center">5.50729</td>
+</tr>
+<tr>
+<td align="center">silken/silken_2</td>
+<td align="center"><code>CANN.CANN_Psi.param_vol_2</code></td>
+<td align="center">0.00442423</td>
+</tr>
+<tr>
+<td align="center">silken/silken_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_1</code></td>
+<td align="center">0.546386</td>
+</tr>
+<tr>
+<td align="center">silken/silken_2</td>
+<td align="center"><code>iCANN.iCANNve_Psi.param_vol_2</code></td>
+<td align="center">0</td>
+</tr>
+</tbody>
+</table>
 
 ## 下一步（P1）
 

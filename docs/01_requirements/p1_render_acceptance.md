@@ -5,25 +5,91 @@
 
 ## 1. 物理要求
 
-| ID | 要求 | 验收值 |
-|:---:|:---:|:---:|
-| P1-PHY-01 | 无整体平移 | `C11=C22=1.000000`，底面 pinned |
-| P1-PHY-02 | 30% 压缩 | `C33=0.4900`（λ=0.7） |
-| P1-PHY-03 | 顶部不穿透 | `flex_zmax - (mocap_z-0.5mm)` ≤ 1e-6 m |
-| P1-PHY-04 | 接触保持 | `ncon=245`，30 帧 `finite=True` |
-| P1-PHY-05 | 三豆腐 | silken / firm / extrafirm 各自跑通 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">ID</th>
+<th align="center">要求</th>
+<th align="center">验收值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">P1-PHY-01</td>
+<td align="center">无整体平移</td>
+<td align="center"><code>C11=C22=1.000000</code>，底面 pinned</td>
+</tr>
+<tr>
+<td align="center">P1-PHY-02</td>
+<td align="center">30% 压缩</td>
+<td align="center"><code>C33=0.4900</code>（λ=0.7）</td>
+</tr>
+<tr>
+<td align="center">P1-PHY-03</td>
+<td align="center">顶部不穿透</td>
+<td align="center"><code>flex_zmax - (mocap_z-0.5mm)</code> ≤ 1e-6 m</td>
+</tr>
+<tr>
+<td align="center">P1-PHY-04</td>
+<td align="center">接触保持</td>
+<td align="center"><code>ncon=245</code>，30 帧 <code>finite=True</code></td>
+</tr>
+<tr>
+<td align="center">P1-PHY-05</td>
+<td align="center">三豆腐</td>
+<td align="center">silken / firm / extrafirm 各自跑通</td>
+</tr>
+</tbody>
+</table>
 
 ## 2. 渲染要求
 
-| ID | 要求 | 实现 |
-|:---:|:---:|:---:|
-| P1-REN-01 | MuJoCo 内置 3D 可运行 | `contact30_path.py --viewer` |
-| P1-REN-02 | 无透明多面腔壁伪影 | 碰撞腔壁视觉 alpha=0；`--show-chamber` 仅调试 |
-| P1-REN-03 | 三种豆腐可区分 | 浅奶油 / 米黄 / 深米色 |
-| P1-REN-04 | 可见压缩 | 0% vs 30% before/after |
-| P1-REN-05 | 应力云图 | PyVista 逐顶点 `S33 (kPa)` + colorbar |
-| P1-REN-06 | PBR 外观 | PyVista PBR + SSAO + 三点光 |
-| P1-REN-07 | 交付 | PNG + GIF + before/after |
+<table align="center">
+<thead>
+<tr>
+<th align="center">ID</th>
+<th align="center">要求</th>
+<th align="center">实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">P1-REN-01</td>
+<td align="center">MuJoCo 内置 3D 可运行</td>
+<td align="center"><code>contact30_path.py --viewer</code></td>
+</tr>
+<tr>
+<td align="center">P1-REN-02</td>
+<td align="center">无透明多面腔壁伪影</td>
+<td align="center">碰撞腔壁视觉 alpha=0；<code>--show-chamber</code> 仅调试</td>
+</tr>
+<tr>
+<td align="center">P1-REN-03</td>
+<td align="center">三种豆腐可区分</td>
+<td align="center">浅奶油 / 米黄 / 深米色</td>
+</tr>
+<tr>
+<td align="center">P1-REN-04</td>
+<td align="center">可见压缩</td>
+<td align="center">0% vs 30% before/after</td>
+</tr>
+<tr>
+<td align="center">P1-REN-05</td>
+<td align="center">应力云图</td>
+<td align="center">PyVista 逐顶点 <code>S33 (kPa)</code> + colorbar</td>
+</tr>
+<tr>
+<td align="center">P1-REN-06</td>
+<td align="center">PBR 外观</td>
+<td align="center">PyVista PBR + SSAO + 三点光</td>
+</tr>
+<tr>
+<td align="center">P1-REN-07</td>
+<td align="center">交付</td>
+<td align="center">PNG + GIF + before/after</td>
+</tr>
+</tbody>
+</table>
 
 ## 3. 非目标（P1 不做）
 

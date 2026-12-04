@@ -13,20 +13,90 @@
 
 共 **123** 条曲线。
 
-| tofu | split | condition | n |
-|:---:|:---:|:---:|:---:|
-| extrafirm | test | test | 10 |
-| extrafirm | train | rate20 | 10 |
-| extrafirm | train | rate40 | 10 |
-| extrafirm | train | rate60 | 10 |
-| firm | test | test | 11 |
-| firm | train | rate20 | 11 |
-| firm | train | rate40 | 10 |
-| firm | train | rate60 | 11 |
-| silken | test | test | 10 |
-| silken | train | rate20 | 10 |
-| silken | train | rate40 | 10 |
-| silken | train | rate60 | 10 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">split</th>
+<th align="center">condition</th>
+<th align="center">n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">11</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">11</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">11</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">10</td>
+</tr>
+</tbody>
+</table>
 
 > 本卡为 **全量 123 条**。论文实际使用 108 条；paper108 子集见 [paper108_manifest.md](paper108_manifest.md)。
 
@@ -34,12 +104,37 @@
 
 ## 3. 列与单位
 
-| 原始列 | 用途 | 单位 |
-|:---:|:---:|:---:|
-| Time (s) | 时间 | s |
-| Normal force (N) | 轴向力 | N（原始数据压缩为正；内部按 D2=B 换算为压缩负） |
-| Gap (um) | 上下压头间距 | µm |
-| Encoder / Torque / Marker | 设备内部信号 | 本阶段不使用 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">原始列</th>
+<th align="center">用途</th>
+<th align="center">单位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">Time (s)</td>
+<td align="center">时间</td>
+<td align="center">s</td>
+</tr>
+<tr>
+<td align="center">Normal force (N)</td>
+<td align="center">轴向力</td>
+<td align="center">N（原始数据压缩为正；内部按 D2=B 换算为压缩负）</td>
+</tr>
+<tr>
+<td align="center">Gap (um)</td>
+<td align="center">上下压头间距</td>
+<td align="center">µm</td>
+</tr>
+<tr>
+<td align="center">Encoder / Torque / Marker</td>
+<td align="center">设备内部信号</td>
+<td align="center">本阶段不使用</td>
+</tr>
+</tbody>
+</table>
 
 原始文件行尾多一个 tab，最后一列为空；读取时按“全 NaN 列”删除。
 
@@ -67,28 +162,174 @@ flagged 曲线：**13 / 123**
 
 ## 6. 范围
 
-| tofu | n | λ_min | λ_max | max abs(P) (kPa) | 时长中位数 (s) | 加载速率中位数 (1/s) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| extrafirm | 40 | 0.662 | 1.000 | 402.06 | 14.30 | 0.216 |
-| firm | 43 | 0.667 | 1.000 | 369.55 | 14.40 | 0.193 |
-| silken | 40 | 0.655 | 1.000 | 46.12 | 13.34 | 0.226 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">n</th>
+<th align="center">λ_min</th>
+<th align="center">λ_max</th>
+<th align="center">max abs(P) (kPa)</th>
+<th align="center">时长中位数 (s)</th>
+<th align="center">加载速率中位数 (1/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">40</td>
+<td align="center">0.662</td>
+<td align="center">1.000</td>
+<td align="center">402.06</td>
+<td align="center">14.30</td>
+<td align="center">0.216</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">43</td>
+<td align="center">0.667</td>
+<td align="center">1.000</td>
+<td align="center">369.55</td>
+<td align="center">14.40</td>
+<td align="center">0.193</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">40</td>
+<td align="center">0.655</td>
+<td align="center">1.000</td>
+<td align="center">46.12</td>
+<td align="center">13.34</td>
+<td align="center">0.226</td>
+</tr>
+</tbody>
+</table>
 
 ### 6.1 分类型 / 条件
 
-| tofu | condition | n | median abs(P) (kPa) | mean abs(P) (kPa) | max abs(P) (kPa) | 加载速率中位数 (1/s) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| extrafirm | rate20 | 10 | 49.77 | 53.59 | 115.72 | 0.192 |
-| extrafirm | rate40 | 10 | 31.65 | 83.42 | 402.06 | 0.253 |
-| extrafirm | rate60 | 10 | 42.38 | 51.27 | 156.91 | 0.241 |
-| extrafirm | test | 10 | 30.40 | 43.98 | 167.39 | 0.169 |
-| firm | rate20 | 11 | 24.87 | 97.40 | 369.55 | 0.192 |
-| firm | rate40 | 10 | 21.19 | 29.69 | 85.68 | 0.255 |
-| firm | rate60 | 11 | 24.50 | 34.47 | 143.76 | 0.243 |
-| firm | test | 11 | 29.55 | 33.24 | 82.12 | 0.174 |
-| silken | rate20 | 10 | 5.13 | 9.37 | 46.12 | 0.192 |
-| silken | rate40 | 10 | 6.69 | 6.84 | 9.14 | 0.257 |
-| silken | rate60 | 10 | 8.28 | 7.91 | 9.05 | 0.241 |
-| silken | test | 10 | 9.43 | 8.99 | 12.25 | 0.168 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">condition</th>
+<th align="center">n</th>
+<th align="center">median abs(P) (kPa)</th>
+<th align="center">mean abs(P) (kPa)</th>
+<th align="center">max abs(P) (kPa)</th>
+<th align="center">加载速率中位数 (1/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate20</td>
+<td align="center">10</td>
+<td align="center">49.77</td>
+<td align="center">53.59</td>
+<td align="center">115.72</td>
+<td align="center">0.192</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+<td align="center">31.65</td>
+<td align="center">83.42</td>
+<td align="center">402.06</td>
+<td align="center">0.253</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate60</td>
+<td align="center">10</td>
+<td align="center">42.38</td>
+<td align="center">51.27</td>
+<td align="center">156.91</td>
+<td align="center">0.241</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">test</td>
+<td align="center">10</td>
+<td align="center">30.40</td>
+<td align="center">43.98</td>
+<td align="center">167.39</td>
+<td align="center">0.169</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate20</td>
+<td align="center">11</td>
+<td align="center">24.87</td>
+<td align="center">97.40</td>
+<td align="center">369.55</td>
+<td align="center">0.192</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+<td align="center">21.19</td>
+<td align="center">29.69</td>
+<td align="center">85.68</td>
+<td align="center">0.255</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate60</td>
+<td align="center">11</td>
+<td align="center">24.50</td>
+<td align="center">34.47</td>
+<td align="center">143.76</td>
+<td align="center">0.243</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">test</td>
+<td align="center">11</td>
+<td align="center">29.55</td>
+<td align="center">33.24</td>
+<td align="center">82.12</td>
+<td align="center">0.174</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">rate20</td>
+<td align="center">10</td>
+<td align="center">5.13</td>
+<td align="center">9.37</td>
+<td align="center">46.12</td>
+<td align="center">0.192</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">rate40</td>
+<td align="center">10</td>
+<td align="center">6.69</td>
+<td align="center">6.84</td>
+<td align="center">9.14</td>
+<td align="center">0.257</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">rate60</td>
+<td align="center">10</td>
+<td align="center">8.28</td>
+<td align="center">7.91</td>
+<td align="center">9.05</td>
+<td align="center">0.241</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">test</td>
+<td align="center">10</td>
+<td align="center">9.43</td>
+<td align="center">8.99</td>
+<td align="center">12.25</td>
+<td align="center">0.168</td>
+</tr>
+</tbody>
+</table>
 
 > 标称速率是 20/40/60%/s，平滑后实测中位数约 **0.19 / 0.25 / 0.24 1/s**：高速段设备明显饱和，`rate40`/`rate60` 不能当作真实 0.4/0.6 使用。P1 做率相关标定时要用实测速率，或按加载段分段拟合。
 
@@ -96,20 +337,103 @@ flagged 曲线：**13 / 123**
 
 阈值：峰值 abs(P) > 同类中位数 × `outlier_factor`（默认 3.0）。这些曲线**不直接删除**，在拟合/评估时作为敏感性分析保留；是否排除需在 P0 评审确认。
 
-| tofu | condition | specimen | peak abs(P) (kPa) | 同类中位数倍数 |
-|:---:|:---:|:---:|:---:|:---:|
-| firm | rate20 | conf-compr_firm_train_20pc_10 | 369.55 | 15.08× |
-| extrafirm | rate40 | conf-compr_extrafirm_train_40pc_5 | 402.06 | 11.79× |
-| firm | rate20 | conf-compr_firm_train_20pc_1 | 269.81 | 11.01× |
-| firm | rate20 | conf-compr_firm_train_20pc_11 | 261.20 | 10.66× |
-| extrafirm | rate40 | conf-compr_extrafirm_train_40pc_1 | 232.51 | 6.82× |
-| silken | rate20 | conf-compr_silken_train_20pc_2 | 46.12 | 6.54× |
-| firm | rate60 | conf-compr_firm_train_60pc_3 | 143.76 | 5.87× |
-| extrafirm | test | conf-compr_extrafirm_test_30-50pc_3 | 167.39 | 4.91× |
-| extrafirm | rate60 | conf-compr_extrafirm_train_60pc_3 | 156.91 | 4.60× |
-| firm | rate40 | conf-compr_firm_train_40pc_2 | 85.68 | 3.50× |
-| extrafirm | rate20 | conf-compr_extrafirm_train_20pc_5 | 115.72 | 3.39× |
-| firm | test | conf-compr_firm_test_30-50pc_5 | 82.12 | 3.35× |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">condition</th>
+<th align="center">specimen</th>
+<th align="center">peak abs(P) (kPa)</th>
+<th align="center">同类中位数倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_10</td>
+<td align="center">369.55</td>
+<td align="center">15.08×</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_extrafirm_train_40pc_5</td>
+<td align="center">402.06</td>
+<td align="center">11.79×</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_1</td>
+<td align="center">269.81</td>
+<td align="center">11.01×</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_11</td>
+<td align="center">261.20</td>
+<td align="center">10.66×</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_extrafirm_train_40pc_1</td>
+<td align="center">232.51</td>
+<td align="center">6.82×</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_silken_train_20pc_2</td>
+<td align="center">46.12</td>
+<td align="center">6.54×</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_firm_train_60pc_3</td>
+<td align="center">143.76</td>
+<td align="center">5.87×</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">test</td>
+<td align="center">conf-compr_extrafirm_test_30-50pc_3</td>
+<td align="center">167.39</td>
+<td align="center">4.91×</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_extrafirm_train_60pc_3</td>
+<td align="center">156.91</td>
+<td align="center">4.60×</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_firm_train_40pc_2</td>
+<td align="center">85.68</td>
+<td align="center">3.50×</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_extrafirm_train_20pc_5</td>
+<td align="center">115.72</td>
+<td align="center">3.39×</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">test</td>
+<td align="center">conf-compr_firm_test_30-50pc_5</td>
+<td align="center">82.12</td>
+<td align="center">3.35×</td>
+</tr>
+</tbody>
+</table>
 
 论文报告的 60%/s 平均峰值应力：silken 3.74±0.86 kPa、firm 18.91±5.50 kPa、extrafirm 42.84±16.22 kPa。本表是数据集统计，不是同条件均值；目前 silken 明显高于论文值、extrafirm 较接近，P1 需要先核对**符号/面积/传感器标定/样本筛选**，不能直接拿去做定量对比。
 

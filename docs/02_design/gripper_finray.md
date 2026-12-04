@@ -13,17 +13,72 @@
 
 ## 2. 论文给我们的关键参数
 
-| 参数 | 符号 | 值 | 备注 |
-|:---:|:---:|:---:|:---:|
-| 材料 | TPU95A | E ≈ 26 MPa | 3D 打印 + 注塑混合工艺 |
-| 纵向梁分段长度 | L1a…L2c | 35 mm | 前/后梁各 3 段 |
-| 横梁长度 | Lc1 / Lc2 | 25.5 / 12.8 mm | 两条横梁 |
-| 纵向梁厚度 | T1 | 2 mm | 面内 |
-| 横梁厚度（初始） | T2 | 1 mm | 优化后 1.5 mm |
-| 出平面厚度 | W | 20 mm | 指宽 |
-| 指尖顶角（初始） | θ0 | 21° | 优化后 17.8° |
-| 横梁与 front beam 夹角 | — | 79.5° | 优化变量含 -10° 倾斜 |
-| 抓取对象（实验） | — | Ø20 mm 圆柱 / 25 mm 立方体 | 论文先做刚性物体 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">参数</th>
+<th align="center">符号</th>
+<th align="center">值</th>
+<th align="center">备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">材料</td>
+<td align="center">TPU95A</td>
+<td align="center">E ≈ 26 MPa</td>
+<td align="center">3D 打印 + 注塑混合工艺</td>
+</tr>
+<tr>
+<td align="center">纵向梁分段长度</td>
+<td align="center">L1a…L2c</td>
+<td align="center">35 mm</td>
+<td align="center">前/后梁各 3 段</td>
+</tr>
+<tr>
+<td align="center">横梁长度</td>
+<td align="center">Lc1 / Lc2</td>
+<td align="center">25.5 / 12.8 mm</td>
+<td align="center">两条横梁</td>
+</tr>
+<tr>
+<td align="center">纵向梁厚度</td>
+<td align="center">T1</td>
+<td align="center">2 mm</td>
+<td align="center">面内</td>
+</tr>
+<tr>
+<td align="center">横梁厚度（初始）</td>
+<td align="center">T2</td>
+<td align="center">1 mm</td>
+<td align="center">优化后 1.5 mm</td>
+</tr>
+<tr>
+<td align="center">出平面厚度</td>
+<td align="center">W</td>
+<td align="center">20 mm</td>
+<td align="center">指宽</td>
+</tr>
+<tr>
+<td align="center">指尖顶角（初始）</td>
+<td align="center">θ0</td>
+<td align="center">21°</td>
+<td align="center">优化后 17.8°</td>
+</tr>
+<tr>
+<td align="center">横梁与 front beam 夹角</td>
+<td align="center">—</td>
+<td align="center">79.5°</td>
+<td align="center">优化变量含 -10° 倾斜</td>
+</tr>
+<tr>
+<td align="center">抓取对象（实验）</td>
+<td align="center">—</td>
+<td align="center">Ø20 mm 圆柱 / 25 mm 立方体</td>
+<td align="center">论文先做刚性物体</td>
+</tr>
+</tbody>
+</table>
 
 论文的优化目标：适应度（接触点距离的标准差）与抓取力（最大驱动位移下的合力）；NSGA-II 得到 T2=1.5 mm、θ0=17.8°、横梁倾斜 -10°。
 
@@ -55,11 +110,36 @@
 
 ### 4.1 三层模型
 
-| 层 | 模型 | 用途 | 速度 |
-|:---:|:---:|:---:|:---:|
-| **L1 解析** | CBCM + 几何接触 + 最小应变能 | 离线设计、力估计先验、标定初值 | 秒级 |
-| **L2 MuJoCo** | 多段柔性指（铰链/等效梁）+ 软接触垫 + 豆腐 flex | 动态抓取、接触、滑移、闭环控制 | 实时 |
-| **L3 学习** | GNN/MLP 残差/代理 | 加速 MPC、补偿 CBCM 与 MuJoCo 的偏差 | 毫秒级 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">层</th>
+<th align="center">模型</th>
+<th align="center">用途</th>
+<th align="center">速度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>L1 解析</strong></td>
+<td align="center">CBCM + 几何接触 + 最小应变能</td>
+<td align="center">离线设计、力估计先验、标定初值</td>
+<td align="center">秒级</td>
+</tr>
+<tr>
+<td align="center"><strong>L2 MuJoCo</strong></td>
+<td align="center">多段柔性指（铰链/等效梁）+ 软接触垫 + 豆腐 flex</td>
+<td align="center">动态抓取、接触、滑移、闭环控制</td>
+<td align="center">实时</td>
+</tr>
+<tr>
+<td align="center"><strong>L3 学习</strong></td>
+<td align="center">GNN/MLP 残差/代理</td>
+<td align="center">加速 MPC、补偿 CBCM 与 MuJoCo 的偏差</td>
+<td align="center">毫秒级</td>
+</tr>
+</tbody>
+</table>
 
 MuJoCo 里的 Fin Ray 指不必逐梁复刻 CBCM；用**等效多段铰链 + 扭转弹簧/阻尼**逼近 CBCM 的力-位移曲线，再用 CBCM/FEA 数据标定。这样既有 Fin Ray 的被动包络，又能和豆腐 flex 在同一时间步耦合。
 
@@ -94,20 +174,77 @@ configs/
 
 **真机数据 schema（预留）**：
 
-| 字段 | 单位 | 说明 |
-|:---:|:---:|:---:|
-| `time` | s | 单调时间戳 |
-| `source` | — | `sim` / `real` |
-| `tofu_type` | — | silken/firm/extrafirm |
-| `water_content` | — | 若测；没有则填 `null` |
-| `specimen_size` | m | 长宽高/直径 |
-| `actuator_pos` | m | 电机/丝杠位移 |
-| `actuator_current` | A | 可换算力 |
-| `finger_markers` | m | 标记点 3D 坐标（相机） |
-| `contact_force` | N | 外置力传感器（真值） |
-| `contact_force_est` | N | 本体感知估计 |
-| `object_pose` | m/rad | 物体位姿 |
-| `calibration_id` | — | 标定文件哈希 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">字段</th>
+<th align="center">单位</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>time</code></td>
+<td align="center">s</td>
+<td align="center">单调时间戳</td>
+</tr>
+<tr>
+<td align="center"><code>source</code></td>
+<td align="center">—</td>
+<td align="center"><code>sim</code> / <code>real</code></td>
+</tr>
+<tr>
+<td align="center"><code>tofu_type</code></td>
+<td align="center">—</td>
+<td align="center">silken/firm/extrafirm</td>
+</tr>
+<tr>
+<td align="center"><code>water_content</code></td>
+<td align="center">—</td>
+<td align="center">若测；没有则填 <code>null</code></td>
+</tr>
+<tr>
+<td align="center"><code>specimen_size</code></td>
+<td align="center">m</td>
+<td align="center">长宽高/直径</td>
+</tr>
+<tr>
+<td align="center"><code>actuator_pos</code></td>
+<td align="center">m</td>
+<td align="center">电机/丝杠位移</td>
+</tr>
+<tr>
+<td align="center"><code>actuator_current</code></td>
+<td align="center">A</td>
+<td align="center">可换算力</td>
+</tr>
+<tr>
+<td align="center"><code>finger_markers</code></td>
+<td align="center">m</td>
+<td align="center">标记点 3D 坐标（相机）</td>
+</tr>
+<tr>
+<td align="center"><code>contact_force</code></td>
+<td align="center">N</td>
+<td align="center">外置力传感器（真值）</td>
+</tr>
+<tr>
+<td align="center"><code>contact_force_est</code></td>
+<td align="center">N</td>
+<td align="center">本体感知估计</td>
+</tr>
+<tr>
+<td align="center"><code>object_pose</code></td>
+<td align="center">m/rad</td>
+<td align="center">物体位姿</td>
+</tr>
+<tr>
+<td align="center"><code>calibration_id</code></td>
+<td align="center">—</td>
+<td align="center">标定文件哈希</td>
+</tr>
+</tbody>
+</table>
 
 只要真机数据按这个 schema 落盘，`real2sim/calibration.py` 就能直接读，不需要改仿真代码。
 

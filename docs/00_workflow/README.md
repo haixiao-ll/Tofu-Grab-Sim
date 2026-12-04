@@ -6,13 +6,36 @@
 
 **v0.2（2026-11-27）**：已吸收 Q1–Q5 的回答。
 
-| 文件 | 说明 |
-|:---:|:---:|
-| `tofu_grasp_workflow_v0.3.md` | 主文档：Mermaid 总览、验证层级、夹爪选型、工程质量、P0 问题 |
-| `tofu_grasp_workflow_v0.3.drawio` | draw.io 可编辑图 |
-| `tofu_grasp_workflow_v0.3.svg` | 矢量预览 |
-| `tofu_grasp_workflow_v0.3.png` | 位图预览 |
-| `preview.html` | 浏览器全屏预览（内嵌 SVG，当前为 v0.2） |
+<table align="center">
+<thead>
+<tr>
+<th align="center">文件</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.md</code></td>
+<td align="center">主文档：Mermaid 总览、验证层级、夹爪选型、工程质量、P0 问题</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.drawio</code></td>
+<td align="center">draw.io 可编辑图</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.svg</code></td>
+<td align="center">矢量预览</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.3.png</code></td>
+<td align="center">位图预览</td>
+</tr>
+<tr>
+<td align="center"><code>preview.html</code></td>
+<td align="center">浏览器全屏预览（内嵌 SVG，当前为 v0.2）</td>
+</tr>
+</tbody>
+</table>
 
 ## 历史版本
 

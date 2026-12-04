@@ -10,40 +10,195 @@
 
 ## 计数
 
-| tofu | split | condition | n |
-|:---:|:---:|:---:|:---:|
-| extrafirm | test | test | 10 |
-| extrafirm | train | rate20 | 9 |
-| extrafirm | train | rate40 | 8 |
-| extrafirm | train | rate60 | 9 |
-| firm | test | test | 11 |
-| firm | train | rate20 | 8 |
-| firm | train | rate40 | 8 |
-| firm | train | rate60 | 9 |
-| silken | test | test | 10 |
-| silken | train | rate20 | 9 |
-| silken | train | rate40 | 9 |
-| silken | train | rate60 | 8 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">split</th>
+<th align="center">condition</th>
+<th align="center">n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">9</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">8</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">9</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">11</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">8</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">8</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">9</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">test</td>
+<td align="center">test</td>
+<td align="center">10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">9</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">9</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">8</td>
+</tr>
+</tbody>
+</table>
 
 ## 未使用的 15 条
 
-| tofu | split | condition | specimen |
-|:---:|:---:|:---:|:---:|
-| extrafirm | train | rate20 | conf-compr_extrafirm_train_20pc_10 |
-| extrafirm | train | rate40 | conf-compr_extrafirm_train_40pc_10 |
-| extrafirm | train | rate40 | conf-compr_extrafirm_train_40pc_9 |
-| extrafirm | train | rate60 | conf-compr_extrafirm_train_60pc_10 |
-| firm | train | rate20 | conf-compr_firm_train_20pc_10 |
-| firm | train | rate20 | conf-compr_firm_train_20pc_11 |
-| firm | train | rate20 | conf-compr_firm_train_20pc_9 |
-| firm | train | rate40 | conf-compr_firm_train_40pc_10 |
-| firm | train | rate40 | conf-compr_firm_train_40pc_9 |
-| firm | train | rate60 | conf-compr_firm_train_60pc_10 |
-| firm | train | rate60 | conf-compr_firm_train_60pc_11 |
-| silken | train | rate20 | conf-compr_silken_train_20pc_10 |
-| silken | train | rate40 | conf-compr_silken_train_40pc_10 |
-| silken | train | rate60 | conf-compr_silken_train_60pc_10 |
-| silken | train | rate60 | conf-compr_silken_train_60pc_9 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">split</th>
+<th align="center">condition</th>
+<th align="center">specimen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_extrafirm_train_20pc_10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_extrafirm_train_40pc_10</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_extrafirm_train_40pc_9</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_extrafirm_train_60pc_10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_11</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_firm_train_20pc_9</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_firm_train_40pc_10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_firm_train_40pc_9</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_firm_train_60pc_10</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_firm_train_60pc_11</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate20</td>
+<td align="center">conf-compr_silken_train_20pc_10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate40</td>
+<td align="center">conf-compr_silken_train_40pc_10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_silken_train_60pc_10</td>
+</tr>
+<tr>
+<td align="center">silken</td>
+<td align="center">train</td>
+<td align="center">rate60</td>
+<td align="center">conf-compr_silken_train_60pc_9</td>
+</tr>
+</tbody>
+</table>
 
 ## 使用方式
 

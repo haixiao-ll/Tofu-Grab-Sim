@@ -41,11 +41,32 @@ iCANN 材料标定
 
 ## 2. 三个模块的职责
 
-| 模块 | 职责 | 不负责 |
-|:---:|:---:|:---:|
-| iCANN | 材料本构、等效模量、`f_iCANN` 特征 | 接触、整体加速度 |
-| XPBD | 形状骨架、控制点约束、基线轨迹 | 精确局部接触 |
-| GNN | 相对 XPBD 的残差 `Δx` | 直接输出力/替代 XPBD |
+<table align="center">
+<thead>
+<tr>
+<th align="center">模块</th>
+<th align="center">职责</th>
+<th align="center">不负责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">iCANN</td>
+<td align="center">材料本构、等效模量、<code>f_iCANN</code> 特征</td>
+<td align="center">接触、整体加速度</td>
+</tr>
+<tr>
+<td align="center">XPBD</td>
+<td align="center">形状骨架、控制点约束、基线轨迹</td>
+<td align="center">精确局部接触</td>
+</tr>
+<tr>
+<td align="center">GNN</td>
+<td align="center">相对 XPBD 的残差 <code>Δx</code></td>
+<td align="center">直接输出力/替代 XPBD</td>
+</tr>
+</tbody>
+</table>
 
 运行时：
 
@@ -55,16 +76,48 @@ x_{t+1} = XPBD(x_t) + GNN_residual
 
 ## 3. 验收数据
 
-| 项目 | 结果 |
-|:---:|:---:|
-| `zmin` | ≈ 0.0335 m |
-| `zmax` | ≈ 0.0560 m |
-| 提升 | ≈ 35 mm |
-| 残差 std | ≈ 0.2 mm |
-| 单次 80 帧 | 1.7–2.7 s |
-| 3 N 输入 | ≈ 35–36 mm |
-| 1 N 输入 | ≈ 15 mm |
-| >5 N | 破损色/上限，不是断裂 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">项目</th>
+<th align="center">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>zmin</code></td>
+<td align="center">≈ 0.0335 m</td>
+</tr>
+<tr>
+<td align="center"><code>zmax</code></td>
+<td align="center">≈ 0.0560 m</td>
+</tr>
+<tr>
+<td align="center">提升</td>
+<td align="center">≈ 35 mm</td>
+</tr>
+<tr>
+<td align="center">残差 std</td>
+<td align="center">≈ 0.2 mm</td>
+</tr>
+<tr>
+<td align="center">单次 80 帧</td>
+<td align="center">1.7–2.7 s</td>
+</tr>
+<tr>
+<td align="center">3 N 输入</td>
+<td align="center">≈ 35–36 mm</td>
+</tr>
+<tr>
+<td align="center">1 N 输入</td>
+<td align="center">≈ 15 mm</td>
+</tr>
+<tr>
+<td align="center">&gt;5 N</td>
+<td align="center">破损色/上限，不是断裂</td>
+</tr>
+</tbody>
+</table>
 
 ## 4. 已知限制（发布时必须保留）
 

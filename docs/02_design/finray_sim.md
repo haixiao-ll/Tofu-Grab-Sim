@@ -4,17 +4,52 @@
 
 ## 1. 论文参数（Yao et al., MMT 2024）
 
-| 参数 | 值 |
-|:---:|:---:|
-| 材料 | TPU95A, E≈26 MPa |
-| 纵向梁分段 | 35 mm |
-| 横梁长度 | 25.5 / 12.8 mm |
-| 纵向梁厚 T1 | 2 mm |
-| 横梁厚 T2 | 1.5 mm |
-| 出平面厚度 W | 20 mm |
-| 指尖顶角 | 17.8° |
-| 横梁角 | 79.5° |
-| 实验对象 | Ø20/Ø30 圆柱、25 mm 立方体 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">参数</th>
+<th align="center">值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">材料</td>
+<td align="center">TPU95A, E≈26 MPa</td>
+</tr>
+<tr>
+<td align="center">纵向梁分段</td>
+<td align="center">35 mm</td>
+</tr>
+<tr>
+<td align="center">横梁长度</td>
+<td align="center">25.5 / 12.8 mm</td>
+</tr>
+<tr>
+<td align="center">纵向梁厚 T1</td>
+<td align="center">2 mm</td>
+</tr>
+<tr>
+<td align="center">横梁厚 T2</td>
+<td align="center">1.5 mm</td>
+</tr>
+<tr>
+<td align="center">出平面厚度 W</td>
+<td align="center">20 mm</td>
+</tr>
+<tr>
+<td align="center">指尖顶角</td>
+<td align="center">17.8°</td>
+</tr>
+<tr>
+<td align="center">横梁角</td>
+<td align="center">79.5°</td>
+</tr>
+<tr>
+<td align="center">实验对象</td>
+<td align="center">Ø20/Ø30 圆柱、25 mm 立方体</td>
+</tr>
+</tbody>
+</table>
 
 论文方法：CBCM 闭式静力学 + 几何接触约束 + 最小应变能，反算接触力；
 不是刚性板模型。

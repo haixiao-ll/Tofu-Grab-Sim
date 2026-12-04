@@ -7,13 +7,36 @@
 
 ## 日志字段
 
-| 字段 | 含义 |
-|:---:|:---:|
-| `event=residual` | 一次残差计算：`inc,it,tag,ncon,rmax,cfmax,fmax,finite` |
-| `event=accepted` | 该增量线搜索是否接受、残差 |
-| `event=state` | `C` 对角、`S33`、`it`、`finite` |
-| `event=nan` | 非有限顶点列表 |
-| `event=config` | 本次运行参数 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">字段</th>
+<th align="center">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>event=residual</code></td>
+<td align="center">一次残差计算：<code>inc,it,tag,ncon,rmax,cfmax,fmax,finite</code></td>
+</tr>
+<tr>
+<td align="center"><code>event=accepted</code></td>
+<td align="center">该增量线搜索是否接受、残差</td>
+</tr>
+<tr>
+<td align="center"><code>event=state</code></td>
+<td align="center"><code>C</code> 对角、<code>S33</code>、<code>it</code>、<code>finite</code></td>
+</tr>
+<tr>
+<td align="center"><code>event=nan</code></td>
+<td align="center">非有限顶点列表</td>
+</tr>
+<tr>
+<td align="center"><code>event=config</code></td>
+<td align="center">本次运行参数</td>
+</tr>
+</tbody>
+</table>
 
 检查命令：
 

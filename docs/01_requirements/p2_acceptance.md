@@ -27,14 +27,47 @@
 
 ## 3. 待完成
 
-| ID | 要求 | 状态 |
-|:---:|:---:|:---:|
-| P2-01 | 刚体圆柱/方块力窗口 | 完成 |
-| P2-02 | Fin Ray vs 刚性基线 | 完成 |
-| P2-03 | 豆腐圆柱/方块软体抓取 | 未完成 |
-| P2-04 | 安全力窗口 + 滑移/破损 | 未完成（豆腐） |
-| P2-05 | 日志/知识库/验收单 | 进行中 |
-| P2-06 | P2 渲染（Blender/3DGS + 接触/边缘应力） | 未开始，等 P2 物理通过 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">ID</th>
+<th align="center">要求</th>
+<th align="center">状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">P2-01</td>
+<td align="center">刚体圆柱/方块力窗口</td>
+<td align="center">完成</td>
+</tr>
+<tr>
+<td align="center">P2-02</td>
+<td align="center">Fin Ray vs 刚性基线</td>
+<td align="center">完成</td>
+</tr>
+<tr>
+<td align="center">P2-03</td>
+<td align="center">豆腐圆柱/方块软体抓取</td>
+<td align="center">未完成</td>
+</tr>
+<tr>
+<td align="center">P2-04</td>
+<td align="center">安全力窗口 + 滑移/破损</td>
+<td align="center">未完成（豆腐）</td>
+</tr>
+<tr>
+<td align="center">P2-05</td>
+<td align="center">日志/知识库/验收单</td>
+<td align="center">进行中</td>
+</tr>
+<tr>
+<td align="center">P2-06</td>
+<td align="center">P2 渲染（Blender/3DGS + 接触/边缘应力）</td>
+<td align="center">未开始，等 P2 物理通过</td>
+</tr>
+</tbody>
+</table>
 
 ## 4. 非目标
 

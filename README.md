@@ -34,19 +34,61 @@
 
 ### 2.1 离线：材料与动力学建模
 
-| 模块 | 输入 | 输出 | 角色 |
-|:---:|:---:|:---:|:---:|
-| **iCANN 标定** | iCANN 单轴压缩 / PK2 | 等效模量 `E` | 给 XPBD 提供边刚度初值；给 GNN 提供 `f_iCANN` 特征 |
-| **XPBD 骨架** | 豆腐 tet 网格、控制点 | 基线状态 `x_base` | 撑住形状；生成 GNN 残差目标 |
-| **GNN 残差** | `x, rest, v, ctrl, f_iCANN` | `Δx` | 只学 XPBD 没算准的部分 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">模块</th>
+<th align="center">输入</th>
+<th align="center">输出</th>
+<th align="center">角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>iCANN 标定</strong></td>
+<td align="center">iCANN 单轴压缩 / PK2</td>
+<td align="center">等效模量 <code>E</code></td>
+<td align="center">给 XPBD 提供边刚度初值；给 GNN 提供 <code>f_iCANN</code> 特征</td>
+</tr>
+<tr>
+<td align="center"><strong>XPBD 骨架</strong></td>
+<td align="center">豆腐 tet 网格、控制点</td>
+<td align="center">基线状态 <code>x_base</code></td>
+<td align="center">撑住形状；生成 GNN 残差目标</td>
+</tr>
+<tr>
+<td align="center"><strong>GNN 残差</strong></td>
+<td align="center"><code>x, rest, v, ctrl, f_iCANN</code></td>
+<td align="center"><code>Δx</code></td>
+<td align="center">只学 XPBD 没算准的部分</td>
+</tr>
+</tbody>
+</table>
 
 iCANN 给出的不是一条“万能弹簧”，而是三类豆腐各自的等效切线模量。最终 demo 只用 firm，另外两类保留作材料对比：
 
-| 豆腐类型 | 等效模量 `E` |
-|:---:|:---:|
-| silken | 1.51 MPa |
-| firm | 0.80 MPa |
-| extrafirm | 0.83 MPa |
+<table align="center">
+<thead>
+<tr>
+<th align="center">豆腐类型</th>
+<th align="center">等效模量 <code>E</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">silken</td>
+<td align="center">1.51 MPa</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">0.80 MPa</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">0.83 MPa</td>
+</tr>
+</tbody>
+</table>
 
 XPBD 把豆腐的每条边看成一根本构弹簧，刚度由材料模量和几何共同决定：
 
@@ -107,17 +149,52 @@ Three.js 更新豆腐/控制点
 
 ## 3. 当前结果
 
-| 项目 | 结果 |
-|:---:|:---:|
-| 控制点 | 左右各 3×3，共 18 个 |
-| 表面受力节点 | 每侧 15 个，共 30 个 |
-| 豆腐质点 | 258 |
-| XPBD 迭代 | 15 次 |
-| 当前提升 | ≈ 35 mm |
-| 单次求解 | 1.7–2.7 s / 80 帧 |
-| 3D 平台 | Three.js，可旋转/缩放/时间轴 |
-| 真实断裂 | 未实现 |
-| 真实 3DGS | 未实现（程序化 splats + 网格） |
+<table align="center">
+<thead>
+<tr>
+<th align="center">项目</th>
+<th align="center">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">控制点</td>
+<td align="center">左右各 3×3，共 18 个</td>
+</tr>
+<tr>
+<td align="center">表面受力节点</td>
+<td align="center">每侧 15 个，共 30 个</td>
+</tr>
+<tr>
+<td align="center">豆腐质点</td>
+<td align="center">258</td>
+</tr>
+<tr>
+<td align="center">XPBD 迭代</td>
+<td align="center">15 次</td>
+</tr>
+<tr>
+<td align="center">当前提升</td>
+<td align="center">≈ 35 mm</td>
+</tr>
+<tr>
+<td align="center">单次求解</td>
+<td align="center">1.7–2.7 s / 80 帧</td>
+</tr>
+<tr>
+<td align="center">3D 平台</td>
+<td align="center">Three.js，可旋转/缩放/时间轴</td>
+</tr>
+<tr>
+<td align="center">真实断裂</td>
+<td align="center">未实现</td>
+</tr>
+<tr>
+<td align="center">真实 3DGS</td>
+<td align="center">未实现（程序化 splats + 网格）</td>
+</tr>
+</tbody>
+</table>
 
 最终静帧：
 

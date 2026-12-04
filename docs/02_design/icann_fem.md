@@ -43,11 +43,44 @@ SVK 没有内部变量/率相关/水含量，只能做“等效刚度”基线�
 python scripts/contact30_path.py --tofu silken --strain 0.30 --inc 30 --iters 20 --render-dir artifacts/render/final
 ```
 
-| tofu | C11/C22 | C33 | S33 | ncon | top penetration |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| silken | 1.000000 | 0.4900 | -3.76 kPa | 245 | 5.7e-12 m |
-| firm | 1.000000 | 0.4900 | -25.53 kPa | 245 | 5.7e-12 m |
-| extrafirm | 1.000000 | 0.4900 | -31.15 kPa | 245 | 5.7e-12 m |
+<table align="center">
+<thead>
+<tr>
+<th align="center">tofu</th>
+<th align="center">C11/C22</th>
+<th align="center">C33</th>
+<th align="center">S33</th>
+<th align="center">ncon</th>
+<th align="center">top penetration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">silken</td>
+<td align="center">1.000000</td>
+<td align="center">0.4900</td>
+<td align="center">-3.76 kPa</td>
+<td align="center">245</td>
+<td align="center">5.7e-12 m</td>
+</tr>
+<tr>
+<td align="center">firm</td>
+<td align="center">1.000000</td>
+<td align="center">0.4900</td>
+<td align="center">-25.53 kPa</td>
+<td align="center">245</td>
+<td align="center">5.7e-12 m</td>
+</tr>
+<tr>
+<td align="center">extrafirm</td>
+<td align="center">1.000000</td>
+<td align="center">0.4900</td>
+<td align="center">-31.15 kPa</td>
+<td align="center">245</td>
+<td align="center">5.7e-12 m</td>
+</tr>
+</tbody>
+</table>
 
 - 没有整体平移；
 - 30% 压缩可见；

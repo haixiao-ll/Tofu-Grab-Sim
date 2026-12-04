@@ -91,14 +91,61 @@ flowchart TB
 
 ## 2. 阶段、产出与门禁
 
-| 阶段 | 核心问题 | 主要工作 | 关键产出 | 门禁 |
-|:---:|:---:|:---:|:---:|:---:|
-| **P0 基线与数据** | 论文到底给了什么？数据能否复现？ | 108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test | `data_card.md`、`params.json`、数据字典 | G0：参数与论文一致、曲线可重绘 |
-| **P1 本构 → MuJoCo** | 论文的 ψ_eq/ψ_neq/φ 如何变成 MuJoCo 参数？ | 本构前向 + 数值切线；等效 E(rate)/阻尼/摩擦/失效；圆柱与方块 tet 网格；flex 标定 | `tofu_params.yaml`、标定报告、三条校验曲线 | G1：R²≥0.80，峰值力误差≤15% |
-| **P2 豆腐夹取 ①** | 三类豆腐在什么力下会滑、会破？ | 平行夹爪；位移/力斜坡/恒力；夹持力×速度×位置×摩擦扫描；失效判据 | `grasp_dataset`、安全力窗口图 | G2：三类豆腐各有可复现安全窗口 |
-| **P3 机械臂力控 ②** | 机械臂怎样快速、稳、准地夹起来？ | Panda + 2F-85；接近-对中-闭合-提升-搬运-放置；阻抗 + 夹持力闭环；滑移检测 | `controller`、baseline 指标 | G3：成功率≥90%，峰值力≤阈值 |
-| **P4 代理与策略 ③** | 用什么模型把仿真加速到可闭环？ | P2/P3 数据训练 GNN/MLP 代理；残差 RL / 抓取力规划；蒸馏与 ONNX | `model_card`、`surrogate.onnx`、速度报告 | G4：代理误差≤5%，推理≥100 Hz |
-| **P5 闭环与发布** | 学到的模型真能提升抓取吗？ | 代理 MPC/策略闭环；全物理 MuJoCo 复核；三类豆腐 pick-place；工程化与文档 | v1.0 仓库、报告、图表、demo | G5：指标达标且可复现 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">阶段</th>
+<th align="center">核心问题</th>
+<th align="center">主要工作</th>
+<th align="center">关键产出</th>
+<th align="center">门禁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><strong>P0 基线与数据</strong></td>
+<td align="center">论文到底给了什么？数据能否复现？</td>
+<td align="center">108 条曲线审计；λ/P 重算；iCANN 权重 → 参数表；划分 train/val/test</td>
+<td align="center"><code>data_card.md</code>、<code>params.json</code>、数据字典</td>
+<td align="center">G0：参数与论文一致、曲线可重绘</td>
+</tr>
+<tr>
+<td align="center"><strong>P1 本构 → MuJoCo</strong></td>
+<td align="center">论文的 ψ_eq/ψ_neq/φ 如何变成 MuJoCo 参数？</td>
+<td align="center">本构前向 + 数值切线；等效 E(rate)/阻尼/摩擦/失效；圆柱与方块 tet 网格；flex 标定</td>
+<td align="center"><code>tofu_params.yaml</code>、标定报告、三条校验曲线</td>
+<td align="center">G1：R²≥0.80，峰值力误差≤15%</td>
+</tr>
+<tr>
+<td align="center"><strong>P2 豆腐夹取 ①</strong></td>
+<td align="center">三类豆腐在什么力下会滑、会破？</td>
+<td align="center">平行夹爪；位移/力斜坡/恒力；夹持力×速度×位置×摩擦扫描；失效判据</td>
+<td align="center"><code>grasp_dataset</code>、安全力窗口图</td>
+<td align="center">G2：三类豆腐各有可复现安全窗口</td>
+</tr>
+<tr>
+<td align="center"><strong>P3 机械臂力控 ②</strong></td>
+<td align="center">机械臂怎样快速、稳、准地夹起来？</td>
+<td align="center">Panda + 2F-85；接近-对中-闭合-提升-搬运-放置；阻抗 + 夹持力闭环；滑移检测</td>
+<td align="center"><code>controller</code>、baseline 指标</td>
+<td align="center">G3：成功率≥90%，峰值力≤阈值</td>
+</tr>
+<tr>
+<td align="center"><strong>P4 代理与策略 ③</strong></td>
+<td align="center">用什么模型把仿真加速到可闭环？</td>
+<td align="center">P2/P3 数据训练 GNN/MLP 代理；残差 RL / 抓取力规划；蒸馏与 ONNX</td>
+<td align="center"><code>model_card</code>、<code>surrogate.onnx</code>、速度报告</td>
+<td align="center">G4：代理误差≤5%，推理≥100 Hz</td>
+</tr>
+<tr>
+<td align="center"><strong>P5 闭环与发布</strong></td>
+<td align="center">学到的模型真能提升抓取吗？</td>
+<td align="center">代理 MPC/策略闭环；全物理 MuJoCo 复核；三类豆腐 pick-place；工程化与文档</td>
+<td align="center">v1.0 仓库、报告、图表、demo</td>
+<td align="center">G5：指标达标且可复现</td>
+</tr>
+</tbody>
+</table>
 
 ## 3. 三条数据流
 
@@ -138,23 +185,81 @@ flowchart TB
 
 ## 5. 待确认（Q1–Q5）
 
-| 编号 | 问题 | 默认建议 |
-|:---:|:---:|:---:|
-| Q1 | 机械臂/夹爪型号？ | Franka Panda + Robotiq 2F-85；没有模型则先用简化 6-DOF + 平行夹爪 |
-| Q2 | 豆腐几何与场景？ | 圆柱 φ8×10（标定）+ 方块 30×30×20（抓取）双场景 |
-| Q3 | 学习路线？ | 神经代理加速 + 阻抗/MPC 保底 + 残差 RL 提升；不直接端到端 RL |
-| Q4 | 依赖安装？ | 允许把 PyTorch/SciPy/Matplotlib 装进 `Tofu Grab-Sim`（需要一次提权），或装到项目内 `.pkgs` |
-| Q5 | 论文模型使用深度？ | 提取论文参数 + NumPy/PyTorch 重实现前向 + 标定；不重训 JAX iCANN（除非 G1 不达标） |
+<table align="center">
+<thead>
+<tr>
+<th align="center">编号</th>
+<th align="center">问题</th>
+<th align="center">默认建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">Q1</td>
+<td align="center">机械臂/夹爪型号？</td>
+<td align="center">Franka Panda + Robotiq 2F-85；没有模型则先用简化 6-DOF + 平行夹爪</td>
+</tr>
+<tr>
+<td align="center">Q2</td>
+<td align="center">豆腐几何与场景？</td>
+<td align="center">圆柱 φ8×10（标定）+ 方块 30×30×20（抓取）双场景</td>
+</tr>
+<tr>
+<td align="center">Q3</td>
+<td align="center">学习路线？</td>
+<td align="center">神经代理加速 + 阻抗/MPC 保底 + 残差 RL 提升；不直接端到端 RL</td>
+</tr>
+<tr>
+<td align="center">Q4</td>
+<td align="center">依赖安装？</td>
+<td align="center">允许把 PyTorch/SciPy/Matplotlib 装进 <code>Tofu Grab-Sim</code>（需要一次提权），或装到项目内 <code>.pkgs</code></td>
+</tr>
+<tr>
+<td align="center">Q5</td>
+<td align="center">论文模型使用深度？</td>
+<td align="center">提取论文参数 + NumPy/PyTorch 重实现前向 + 标定；不重训 JAX iCANN（除非 G1 不达标）</td>
+</tr>
+</tbody>
+</table>
 
 ## 6. 如何编辑这张图
 
-| 文件 | 用途 | 编辑方式 |
-|:---:|:---:|:---:|
-| `tofu_grasp_workflow_v0.1.drawio` | 可视化拖拽编辑 | draw.io / diagrams.net / VS Code Draw.io Integration |
-| `tofu_grasp_workflow_v0.1.md` | 文字版（本文件） | 直接改 Mermaid 代码；GitHub、Typora、VS Code 预览 |
-| `tofu_grasp_workflow_v0.1.svg` | 矢量预览/插入文档 | Inkscape / Illustrator / 浏览器 |
-| `tofu_grasp_workflow_v0.1.png` | 快速查看/汇报 | 只读预览 |
-| `preview.html` | 浏览器全屏预览 | 双击打开 |
+<table align="center">
+<thead>
+<tr>
+<th align="center">文件</th>
+<th align="center">用途</th>
+<th align="center">编辑方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.1.drawio</code></td>
+<td align="center">可视化拖拽编辑</td>
+<td align="center">draw.io / diagrams.net / VS Code Draw.io Integration</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.1.md</code></td>
+<td align="center">文字版（本文件）</td>
+<td align="center">直接改 Mermaid 代码；GitHub、Typora、VS Code 预览</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.1.svg</code></td>
+<td align="center">矢量预览/插入文档</td>
+<td align="center">Inkscape / Illustrator / 浏览器</td>
+</tr>
+<tr>
+<td align="center"><code>tofu_grasp_workflow_v0.1.png</code></td>
+<td align="center">快速查看/汇报</td>
+<td align="center">只读预览</td>
+</tr>
+<tr>
+<td align="center"><code>preview.html</code></td>
+<td align="center">浏览器全屏预览</td>
+<td align="center">双击打开</td>
+</tr>
+</tbody>
+</table>
 
 改 SVG 的源在 `tools/render_workflow.py` 顶部的 `LANES` / `INPUTS` / `RISKS` / `QUESTIONS`；改完运行：
 
