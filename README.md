@@ -232,9 +232,8 @@ Three.js 更新豆腐/控制点
 </tbody>
 </table>
 
-> 仓库**不包含** conda 环境目录。请用 `environment.yml` 重建，不要直接复制 `E:\anaconda3\envs\Tofu-Sim`。
 
-推荐：用 conda 重建同一套环境：
+用 conda 重建同一套环境：
 
 ```bash
 git clone https://github.com/haixiao-ll/Tofu-Grab-Sim.git
@@ -243,12 +242,6 @@ cd "Tofu Grab-Sim"
 conda env create -f environment.yml
 conda activate Tofu-Sim
 python -m pip install -e .
-```
-
-已有环境时更新：
-
-```bash
-conda env update -f environment.yml --prune
 ```
 
 不用 conda 的替代方案：
