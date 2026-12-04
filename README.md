@@ -38,45 +38,36 @@
 
 iCANN 给出的不是一条“万能弹簧”，而是三类豆腐各自的等效切线模量。最终 demo 只用 firm，另外两类保留作材料对比：
 
-| 豆腐类型 | 等效模量 $E$ |
+| 豆腐类型 | 等效模量 `E` |
 |---|---:|
-| silken | $1.51\ \mathrm{MPa}$ |
-| firm | $0.80\ \mathrm{MPa}$ |
-| extrafirm | $0.83\ \mathrm{MPa}$ |
+| silken | 1.51 MPa |
+| firm | 0.80 MPa |
+| extrafirm | 0.83 MPa |
 
 XPBD 把豆腐的每条边看成一根本构弹簧，刚度由材料模量和几何共同决定：
 
-$$
-k_e = \frac{E\,A_e}{L_e^{0}},
-\qquad
-\alpha_e = \frac{1}{k_e\,\Delta t^{2}} .
-$$
+<p align="center">
+  <img src="docs/00_workflow/eq_material.png" width="620"
+       alt="k_e = E A_e / L_e^0, alpha_e = 1 / (k_e Delta t^2)">
+</p>
 
-其中 $A_e$ 是边的等效截面积，$L_e^{0}$ 是 rest 长度，$\Delta t$ 是仿真步长；$\alpha_e$ 是 XPBD 迭代里使用的归一化柔度。直观上，$E$ 越大，$k_e$ 越大，$\alpha_e$ 越小，豆腐越“硬”。
+其中 `A_e` 是边的等效截面积，`L_e^0` 是 rest 长度，`Delta t` 是仿真步长；`alpha_e` 是 XPBD 迭代里使用的归一化柔度。直观上，`E` 越大，`k_e` 越大，`alpha_e` 越小，豆腐越“硬”。
 
 GNN 不直接回归节点力，也不替代 XPBD。它只在前两者给出的骨架上，学习一个残差：
 
-$$
-\Delta \mathbf{x}_t
-=
-\mathcal{G}_{\theta}\!\left(
-\mathbf{x}_t,\;
-\mathbf{x}^{0},\;
-\mathbf{v}_t,\;
-\mathbf{c}_t,\;
-\mathbf{f}^{\mathrm{iCANN}}_t
-\right).
-$$
+<p align="center">
+  <img src="docs/00_workflow/eq_gnn.png" width="760"
+       alt="Delta x_t = G_theta(x_t, x^0, v_t, c_t, f_iCANN)">
+</p>
 
-这里 $\mathbf{x}^{0}$ 是 rest 坐标，$\mathbf{c}_t$ 是控制点状态，$\mathbf{f}^{\mathrm{iCANN}}_t$ 是 iCANN 节点力特征。于是每一步的更新写成：
+这里 `x^0` 是 rest 坐标，`c_t` 是控制点状态，`f_iCANN` 是 iCANN 节点力特征。
 
-$$
-\mathbf{x}_{t+1}
-=
-\operatorname{XPBD}\!\left(\mathbf{x}_t,\mathbf{v}_t,\mathbf{c}_t\right)
-+
-\Delta \mathbf{x}_t .
-$$
+于是每一步的更新写成：
+
+<p align="center">
+  <img src="docs/00_workflow/eq_update.png" width="720"
+       alt="x_(t+1) = XPBD(x_t, v_t, c_t) + Delta x_t">
+</p>
 
 读法很朴素：XPBD 先给出一个形状正确的基线，GNN 再补它没算准的接触和局部挤压。
 
