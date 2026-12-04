@@ -30,7 +30,7 @@ iCANN 材料标定
 最终静帧：
 
 <p align="center">
-  <img src="../../artifacts/p2/phys/mgn_final.png" width="560" alt="final">
+  <img src="../../artifacts/p2/phys/mgn_final.png" width="720" alt="final">
 </p>
 
 模型设计图：

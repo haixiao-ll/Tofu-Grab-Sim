@@ -10,7 +10,7 @@
 > - P3–P5 不再开发；P2 作为最终发布版本。
 
 <p align="center">
-  <img src="docs/00_workflow/model_design.png" width="820" alt="模型设计图">
+  <img src="docs/00_workflow/model_design.png" width="720" alt="模型设计图">
 </p>
 
 *模型设计：iCANN 定材料，XPBD 定形状，GNN 补残差，Python 做求解，Three.js 做交互。*
@@ -148,7 +148,7 @@ Three.js 更新豆腐/控制点
 
 
 <p align="center">
-  <img src="docs/00_workflow/workflow_phases.png" width="820" alt="前期工作流程图">
+  <img src="docs/00_workflow/workflow_phases.png" width="720" alt="前期工作流程图">
 </p>
 
 ## 3. 当前结果
@@ -203,13 +203,13 @@ Three.js 更新豆腐/控制点
 最终静帧：
 
 <p align="center">
-  <img src="artifacts/p2/phys/mgn_final.png" width="560" alt="最终结果">
+  <img src="artifacts/p2/phys/mgn_final.png" width="720" alt="最终结果">
 </p>
 
 交互平台：
 
 <p align="center">
-  <img src="docs/00_workflow/web_platform.png" width="640" alt="3D 平台">
+  <img src="docs/00_workflow/web_platform.png" width="720" alt="3D 平台">
 </p>
 
 ## 4. 快速开始
