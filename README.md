@@ -1,4 +1,4 @@
-# Tofu-Sim P2
+# Tofu-Sim 
 
 **豆腐抓取仿真：iCANN 材料 + XPBD 骨架 + GNN 残差 + 交互式 3D 平台**
 
@@ -19,24 +19,12 @@
 
 这是一个面向**豆腐抓取**的物理仿真 basemodel：
 
-- 不做 Fin Ray 指骨接触；
-- 不做机械臂；
-- 不做端到端 3DGS；
+
 - 用 **两侧控制点 patch** 代替夹爪；
 - 用 **XPBD** 保证豆腐形状；
 - 用 **iCANN** 提供豆腐材料刚度；
 - 用 **GNN** 只学习 XPBD 的残差；
 - 用 **Python + Three.js** 提供力输入和 3D 查看。
-
-一句话：
-
-```text
-iCANN 管“软硬”
-XPBD 管“形状”
-GNN 管“误差”
-Python 管“求解”
-Three.js 管“交互”
-```
 
 ## 2. 模型设计
 
@@ -48,35 +36,49 @@ Three.js 管“交互”
 | **XPBD 骨架** | 豆腐 tet 网格、控制点 | 基线状态 `x_base` | 撑住形状；生成 GNN 残差目标 |
 | **GNN 残差** | `x, rest, v, ctrl, f_iCANN` | `Δx` | 只学 XPBD 没算准的部分 |
 
-iCANN 等效模量：
+iCANN 给出的不是一条“万能弹簧”，而是三类豆腐各自的等效切线模量。最终 demo 只用 firm，另外两类保留作材料对比：
 
-```text
-silken    E ≈ 1.51 MPa
-firm      E ≈ 0.80 MPa
-extrafirm E ≈ 0.83 MPa
-```
+| 豆腐类型 | 等效模量 $E$ |
+|---|---:|
+| silken | $1.51\ \mathrm{MPa}$ |
+| firm | $0.80\ \mathrm{MPa}$ |
+| extrafirm | $0.83\ \mathrm{MPa}$ |
 
-XPBD 边刚度：
+XPBD 把豆腐的每条边看成一根本构弹簧，刚度由材料模量和几何共同决定：
 
-```text
-k_e     = E · A / L0
-alpha_e = 1 / (k_e · dt²)
-```
+$$
+k_e = \frac{E\,A_e}{L_e^{0}},
+\qquad
+\alpha_e = \frac{1}{k_e\,\Delta t^{2}} .
+$$
 
-GNN：
+其中 $A_e$ 是边的等效截面积，$L_e^{0}$ 是 rest 长度，$\Delta t$ 是仿真步长；$\alpha_e$ 是 XPBD 迭代里使用的归一化柔度。直观上，$E$ 越大，$k_e$ 越大，$\alpha_e$ 越小，豆腐越“硬”。
 
-```text
-4 层 MeshGraphNet
-输出残差 Δx
-不直接回归 m·a
-不替代 XPBD
-```
+GNN 不直接回归节点力，也不替代 XPBD。它只在前两者给出的骨架上，学习一个残差：
 
-运行时：
+$$
+\Delta \mathbf{x}_t
+=
+\mathcal{G}_{\theta}\!\left(
+\mathbf{x}_t,\;
+\mathbf{x}^{0},\;
+\mathbf{v}_t,\;
+\mathbf{c}_t,\;
+\mathbf{f}^{\mathrm{iCANN}}_t
+\right).
+$$
 
-```text
-x_{t+1} = XPBD(x_t) + GNN_residual
-```
+这里 $\mathbf{x}^{0}$ 是 rest 坐标，$\mathbf{c}_t$ 是控制点状态，$\mathbf{f}^{\mathrm{iCANN}}_t$ 是 iCANN 节点力特征。于是每一步的更新写成：
+
+$$
+\mathbf{x}_{t+1}
+=
+\operatorname{XPBD}\!\left(\mathbf{x}_t,\mathbf{v}_t,\mathbf{c}_t\right)
++
+\Delta \mathbf{x}_t .
+$$
+
+读法很朴素：XPBD 先给出一个形状正确的基线，GNN 再补它没算准的接触和局部挤压。
 
 ### 2.2 在线：力输入与渲染
 
