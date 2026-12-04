@@ -2,7 +2,7 @@
 
 ## SoMA
 
-路径：`E:\pycharm-workspase\SoMA`
+参考仓库：SoMA（代码未包含在本仓库）。
 
 核心不是“普通 GNN”，而是 **MeshGraphNet**：
 
@@ -27,7 +27,7 @@ SoMA 的 GNN 比我们之前的 3 层力代理复杂得多：
 
 ## PhysTwin
 
-路径：`E:\pycharm-workspase\PhysTwin-windows_setup`
+参考仓库：PhysTwin（代码未包含在本仓库）。
 
 - `qqtt/model/diff_simulator/spring_mass_warp.py`
 - 弹簧-质点 + 控制点；

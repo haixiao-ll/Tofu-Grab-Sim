@@ -222,7 +222,6 @@ Three.js 更新豆腐/控制点
 <tr><td align="center">系统</td><td align="center">Windows</td></tr>
 <tr><td align="center">Conda 环境</td><td align="center"><code>Tofu-Sim</code></td></tr>
 <tr><td align="center">Python</td><td align="center">3.12.16</td></tr>
-<tr><td align="center">解释器</td><td align="center"><code>E:\anaconda3\envs\Tofu-Sim\python.exe</code></td></tr>
 <tr><td align="center">NumPy</td><td align="center">2.5.5</td></tr>
 <tr><td align="center">SciPy</td><td align="center">1.18.1</td></tr>
 <tr><td align="center">PyTorch</td><td align="center">2.5.1+cpu</td></tr>

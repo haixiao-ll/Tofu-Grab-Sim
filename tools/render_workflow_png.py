@@ -20,8 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "00_workflow"
 
 W, H = rw.W, rw.H
-FONT_REG = "C:/Windows/Fonts/msyh.ttc"
-FONT_BOLD = "C:/Windows/Fonts/msyhbd.ttc"
+# 可选：本地字体路径通过环境变量提供，不写入仓库。
+# export TOFU_FONT_REG=/path/to/font.ttf
+FONT_REG = __import__("os").environ.get("TOFU_FONT_REG", "")
+FONT_BOLD = __import__("os").environ.get("TOFU_FONT_BOLD", FONT_REG)
 INK = "#0F172A"
 MUTED = "#475569"
 FAINT = "#94A3B8"
@@ -34,7 +36,8 @@ _font_cache: dict[tuple[int, bool], ImageFont.FreeTypeFont] = {}
 def font(size: int, bold: bool = False):
     key = (size, bold)
     if key not in _font_cache:
-        _font_cache[key] = ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size)
+        path = FONT_BOLD if bold else FONT_REG
+        _font_cache[key] = ImageFont.truetype(path, size) if path else ImageFont.load_default()
     return _font_cache[key]
 
 
