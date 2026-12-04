@@ -6,7 +6,7 @@ date-released: "2026-12-04"
 authors:
   - name: "Tofu Grab-Sim contributors"
 license: MIT
-repository-code: "https://github.com/<your-user>/<your-repo>"
+repository-code: "https://github.com/haixiao-ll/Tofu-Grab-Sim"
 keywords:
   - tofu
   - soft material
